@@ -1,38 +1,42 @@
 
-export const RELIGIONS = [
-  'Islam', 'Kristen Protestan', 'Kristen Katolik', 'Hindu', 'Buddha', 'Khonghucu'
-];
-
-export const MAJORS = [
-  'Desain Komunikasi Visual (DKV)', 'Teknik Ketenagalistrikan (TKL)', 'Teknik Otomotif (TO)', 'Teknik Pengelasan dan Fabrikasi Logam (TPFL)'
-];
-
-export const EDUCATIONS = [
-  'Tidak Sekolah', 'SD/MI', 'SMP/MTs', 'SMA/MA/SMK', 'D1', 'D2', 'D3', 'D4/S1', 'S2', 'S3'
-];
-
-export const JOBS = [
-  'Tidak Bekerja', 'PNS', 'TNI/Polri', 'Pegawai Swasta', 'Wiraswasta', 'Petani/Pekebun', 'Nelayan', 'Buruh', 'Lainnya'
-];
-
-export const INCOMES = [
-  'Kurang dari Rp 1.000.000',
-  'Rp 1.000.000 - Rp 2.000.000',
-  'Rp 2.000.000 - Rp 5.000.000',
-  'Lebih dari Rp 5.000.000'
-];
-
-export const FAMILY_STATUSES = [
-  'Anak Kandung', 'Anak Angkat', 'Anak Tiri'
-];
+export const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOY_ANDA/exec';
 
 export const ADMIN_CREDENTIALS = {
   username: 'admin',
-  password: 'admin'
+  password: 'password123', // Sesuaikan dengan password admin Anda
 };
 
-export const MOCK_SCHEDULES: Record<number, string> = {
-  1: "Senin, 13 Juli 2026 - 08:00 WIB",
-  2: "Selasa, 14 Juli 2026 - 08:00 WIB",
-  3: "Rabu, 15 Juli 2026 - 08:00 WIB"
-};
+export const AGAMA_OPTIONS = [
+  'Islam',
+  'Kristen',
+  'Katolik',
+  'Hindu',
+  'Buddha',
+  'Konghucu',
+];
+
+export const JURUSAN_OPTIONS = [
+  'Desain Komunikasi Visual (DKV)',
+  'Teknik Ketenagalistrikan (TKL)',
+  'Teknik Pengelasan dan Fabrikasi Logam (TPFL)',
+  'Teknik Otomotif (TO)',
+];
+
+export const INFO_SOURCES = [
+  'Media Sosial (Whatsapp, Facebook, Instagram, Twitter, Youtube dll)',
+  'Radio',
+  'Koran/Majalah',
+  'Sosialisasi SMK Dwija Praja di SMP/MTs',
+  'Teman/Saudara/Kerabat/Tetangga/Alumni SMK Dwija Praja',
+  'Petugas SMK Dwija Praja yang datang ke rumah',
+];
+
+export const PETUGAS_OPTIONS = [
+  'HERBUDI MISTIANTO, S.Pd.',
+  'SETYORINI, S.E.',
+  'M. ZAENAL ARIFIN, S.T.',
+  "I'IN PARSIYANI, S.Pd.",
+  'ENY SUSILOWATI, S.Ag.',
+  'KASIH PUTRI P., S.Kom.',
+  'ANIS FITRI ALIMAH, S.Pd.',
+];
