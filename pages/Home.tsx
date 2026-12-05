@@ -1,13 +1,9 @@
-
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-// Fungsi untuk menghitung tahun ajaran secara otomatis.
-// Jika bulan sekarang >= Oktober (bulan ke-10), tahun ajaran berikutnya sudah aktif.
-// Contoh: Oktober 2026 → "2027/2028", Januari 2026 → "2026/2027"
 const getAcademicYear = (): string => {
   const now = new Date();
-  const month = now.getMonth() + 1; // getMonth() dimulai dari 0
+  const month = now.getMonth() + 1;
   const year = now.getFullYear();
 
   if (month >= 10) {
@@ -32,7 +28,6 @@ const Home: React.FC = () => {
     <div className="bg-white">
       {/* Hero Section */}
       <section className="relative py-24 md:py-32 bg-slate-900 overflow-hidden">
-        {/* Background Image with Overlay */}
         <div className="absolute top-0 left-0 w-full h-full">
           <img
             src="https://images.unsplash.com/photo-1523050853064-85572275ad44?auto=format&fit=crop&q=80&w=1920"
@@ -77,7 +72,6 @@ const Home: React.FC = () => {
           </div>
         </div>
 
-        {/* Dekorasi Elemen Grafis */}
         <div className="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-white to-transparent"></div>
       </section>
 
@@ -131,17 +125,17 @@ const Home: React.FC = () => {
             {[
               {
                 title: 'Isi Formulir',
-                desc: 'Lengkapi data pendaftar, data orang tua dan alamat lengkap dengan benar.',
+                desc: 'Lengkapi data diri, alamat tempat tinggal, serta kontak orang tua/wali dengan benar.',
                 icon: 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z',
               },
               {
-                title: 'Unggah Berkas',
-                desc: 'Scan dokumen wajib seperti Akta, KK dan Rapor dalam format digital.',
-                icon: 'M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12',
+                title: 'Pilih Jurusan',
+                desc: 'Tentukan pilihan kompetensi keahlian ke-1 dan ke-2 sesuai minat serta bakat Anda.',
+                icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2',
               },
               {
                 title: 'Verifikasi',
-                desc: 'Tim panitia akan memvalidasi dokumen yang telah Anda unggah.',
+                desc: 'Data pendaftaran tersimpan otomatis dan diverifikasi oleh panitia SPMB sekolah.',
                 icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
               },
               {
