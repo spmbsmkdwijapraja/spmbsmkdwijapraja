@@ -1,7 +1,7 @@
 import { StudentRegistration, WawancaraRecord } from '../types';
 
 const LOGO_URL =
-  'https://smkdwijaprajapekalongan.sch.id/wp-content/uploads/2021/07/cropped-logo-smk-dwija-praja.png';
+  const LOGO_URL = '/logo.jpg';
 
 const escapeHtml = (val?: string | number | null): string => {
   if (val === undefined || val === null || val === '') return '-';
