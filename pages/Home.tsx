@@ -55,16 +55,22 @@ const Home: React.FC = () => {
               dibuka. Daftarkan putra-putri Anda melalui sistem online kami yang
               terintegrasi dan modern.
             </p>
-            <div className="flex flex-col sm:flex-row justify-center gap-5">
+            <div className="flex flex-col sm:flex-row justify-center gap-4">
               <Link
                 to="/register"
-                className="px-10 py-4 bg-blue-600 text-white rounded-2xl font-bold text-lg hover:bg-blue-500 shadow-2xl shadow-blue-600/30 transition transform hover:-translate-y-1 active:scale-95"
+                className="px-9 py-4 bg-blue-600 text-white rounded-2xl font-bold text-lg hover:bg-blue-500 shadow-2xl shadow-blue-600/30 transition transform hover:-translate-y-1 active:scale-95"
               >
                 Daftar Sekarang
               </Link>
+              <Link
+                to="/wawancara"
+                className="px-9 py-4 bg-amber-500 text-slate-950 rounded-2xl font-extrabold text-lg hover:bg-amber-400 shadow-2xl shadow-amber-500/30 transition transform hover:-translate-y-1 active:scale-95"
+              >
+                Wawancara
+              </Link>
               <button
                 onClick={scrollToProsedur}
-                className="px-10 py-4 bg-white/10 backdrop-blur-md text-white border border-white/20 rounded-2xl font-bold text-lg hover:bg-white/20 shadow-xl transition transform hover:-translate-y-1 active:scale-95"
+                className="px-9 py-4 bg-white/10 backdrop-blur-md text-white border border-white/20 rounded-2xl font-bold text-lg hover:bg-white/20 shadow-xl transition transform hover:-translate-y-1 active:scale-95"
               >
                 Lihat Prosedur
               </button>
@@ -139,8 +145,8 @@ const Home: React.FC = () => {
                 icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
               },
               {
-                title: 'Cetak Bukti',
-                desc: 'Simpan PDF bukti pendaftaran untuk dibawa saat melakukan tes wawancara.',
+                title: 'Cetak Bukti & Wawancara',
+                desc: 'Simpan PDF bukti pendaftaran dan ikuti tes wawancara sesuai jadwal yang tertera.',
                 icon: 'M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z',
               },
             ].map((step, idx) => (
