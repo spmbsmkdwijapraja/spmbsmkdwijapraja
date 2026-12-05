@@ -20,6 +20,8 @@ import {
   YA_TIDAK_OPTIONS,
 } from '../constants';
 import { api } from '../services/api';
+import { StudentRegistration } from '../types';
+import { cetakBuktiWawancara } from '../utils/printTemplates';
 
 const Wawancara: React.FC = () => {
   const [loading, setLoading] = useState(false);
@@ -27,7 +29,9 @@ const Wawancara: React.FC = () => {
   const [successResult, setSuccessResult] = useState<{
     nomorPendaftaran: string;
     namaSiswa?: string;
-    tanggalCetak: string;
+    studentData?: Partial<StudentRegistration> | null;
+    tanggalWawancara?: string;
+    batasRegistrasi?: string;
   } | null>(null);
 
   const [formData, setFormData] = useState({
@@ -150,16 +154,12 @@ const Wawancara: React.FC = () => {
 
       const res = await api.submitWawancara(payload);
       if (res.success) {
-        const tanggalSekarang = new Date().toLocaleDateString('id-ID', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        });
-
         setSuccessResult({
           nomorPendaftaran: res.nomorPendaftaran || formData.nomorPendaftaran,
           namaSiswa: res.namaSiswa,
-          tanggalCetak: tanggalSekarang,
+          studentData: res.studentData || null,
+          tanggalWawancara: res.tanggalWawancara,
+          batasRegistrasi: res.batasRegistrasi,
         });
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
@@ -175,227 +175,22 @@ const Wawancara: React.FC = () => {
 
   const handleCetakBukti = () => {
     if (!successResult) return;
-
-    const escapeHtml = (text: string) =>
-      text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-
     const petugasFinal = petugasLain
       ? formData.petugasLainnya.trim()
       : formData.petugasWawancara;
 
-    const noDaftar = escapeHtml(successResult.nomorPendaftaran || '-');
-    const namaSiswa = escapeHtml(successResult.namaSiswa || '-');
-    const nik = escapeHtml(formData.nik || '-');
-    const nisn = escapeHtml(formData.nisn || '-');
-    const namaOrtu = escapeHtml(
-      formData.sumberPembiayaan === 'Wali Murid' && formData.namaWali
-        ? formData.namaWali
-        : formData.namaAyah || formData.namaIbu || '-'
+    cetakBuktiWawancara(
+      {
+        ...formData,
+        nomorPendaftaran: successResult.nomorPendaftaran,
+        namaSiswa: successResult.namaSiswa,
+        ekstrakurikuler: formData.ekstrakurikuler.join(', '),
+        petugasWawancara: petugasFinal,
+      },
+      successResult.studentData,
+      successResult.tanggalWawancara,
+      successResult.batasRegistrasi
     );
-    const noHpOrtu = escapeHtml(formData.teleponOrtuWali || '-');
-    const tbBb =
-      formData.tinggiBadan || formData.beratBadan
-        ? `${escapeHtml(formData.tinggiBadan || '-')} cm / ${escapeHtml(formData.beratBadan || '-')} kg`
-        : '-';
-    const butaWarna = escapeHtml(formData.butaWarna || '-');
-    const ekskul =
-      formData.ekstrakurikuler.length > 0
-        ? escapeHtml(formData.ekstrakurikuler.join(', '))
-        : '-';
-    const petugas = escapeHtml(petugasFinal || '-');
-    const tanggal = escapeHtml(successResult.tanggalCetak);
-
-    const printWindow = window.open('', '_blank', 'width=850,height=900');
-    if (!printWindow) {
-      window.print();
-      return;
-    }
-
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html lang="id">
-      <head>
-        <meta charset="UTF-8" />
-        <title>Bukti Tes Wawancara - ${noDaftar}</title>
-        <style>
-          @page { size: A4; margin: 16mm; }
-          body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            color: #0f172a;
-            margin: 0;
-            padding: 20px;
-            line-height: 1.5;
-          }
-          .card {
-            border: 2px solid #0f172a;
-            border-radius: 10px;
-            padding: 24px 28px;
-            max-width: 720px;
-            margin: 0 auto;
-          }
-          .header {
-            text-align: center;
-            border-bottom: 3px double #0f172a;
-            padding-bottom: 14px;
-            margin-bottom: 20px;
-          }
-          .header h1 {
-            margin: 0;
-            font-size: 18px;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-          }
-          .header h2 {
-            margin: 4px 0 0;
-            font-size: 15px;
-            font-weight: 700;
-          }
-          .header p {
-            margin: 4px 0 0;
-            font-size: 12px;
-            color: #475569;
-          }
-          .badge {
-            display: inline-block;
-            margin-top: 10px;
-            padding: 5px 14px;
-            background: #fef3c7;
-            border: 1px solid #f59e0b;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-          }
-          table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-            font-size: 13px;
-          }
-          td {
-            padding: 7px 6px;
-            vertical-align: top;
-            border-bottom: 1px dashed #cbd5e1;
-          }
-          td.label {
-            width: 38%;
-            font-weight: 600;
-            color: #334155;
-          }
-          td.sep {
-            width: 3%;
-          }
-          td.val {
-            font-weight: 600;
-            color: #0f172a;
-          }
-          .ttd-wrap {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 34px;
-            font-size: 13px;
-            text-align: center;
-          }
-          .ttd-box {
-            width: 44%;
-          }
-          .ttd-space {
-            height: 64px;
-          }
-          .note {
-            margin-top: 24px;
-            padding: 10px 12px;
-            background: #f8fafc;
-            border-left: 3px solid #2563eb;
-            font-size: 11.5px;
-            color: #475569;
-          }
-        </style>
-      </head>
-      <body>
-        <div class="card">
-          <div class="header">
-            <h1>PANITIA SPMB TAHUN AJARAN 2026/2027</h1>
-            <h2>SMK DWIJA PRAJA KOTA PEKALONGAN</h2>
-            <p>Jl. Sriwijaya No. 9 Kota Pekalongan | Telp/WA: 085641333370</p>
-            <div class="badge">BUKTI TELAH MENGIKUTI TES WAWANCARA</div>
-          </div>
-
-          <table>
-            <tr>
-              <td class="label">Nomor Pendaftaran</td>
-              <td class="sep">:</td>
-              <td class="val">${noDaftar}</td>
-            </tr>
-            <tr>
-              <td class="label">Nama Calon Peserta Didik</td>
-              <td class="sep">:</td>
-              <td class="val">${namaSiswa}</td>
-            </tr>
-            <tr>
-              <td class="label">NIK / NISN</td>
-              <td class="sep">:</td>
-              <td class="val">${nik} / ${nisn}</td>
-            </tr>
-            <tr>
-              <td class="label">Nama Orang Tua / Wali</td>
-              <td class="sep">:</td>
-              <td class="val">${namaOrtu} (${noHpOrtu})</td>
-            </tr>
-            <tr>
-              <td class="label">Tinggi / Berat Badan</td>
-              <td class="sep">:</td>
-              <td class="val">${tbBb}</td>
-            </tr>
-            <tr>
-              <td class="label">Hasil Tes Buta Warna</td>
-              <td class="sep">:</td>
-              <td class="val">${butaWarna}</td>
-            </tr>
-            <tr>
-              <td class="label">Minat Ekstrakurikuler</td>
-              <td class="sep">:</td>
-              <td class="val">${ekskul}</td>
-            </tr>
-            <tr>
-              <td class="label">Status Wawancara</td>
-              <td class="sep">:</td>
-              <td class="val">SELESAI / TERVERIFIKASI</td>
-            </tr>
-          </table>
-
-          <div class="ttd-wrap">
-            <div class="ttd-box">
-              <div>Calon Peserta Didik,</div>
-              <div class="ttd-space"></div>
-              <div><strong>( ${namaSiswa} )</strong></div>
-            </div>
-            <div class="ttd-box">
-              <div>Pekalongan, ${tanggal}<br/>Petugas Wawancara,</div>
-              <div class="ttd-space"></div>
-              <div><strong>( ${petugas} )</strong></div>
-            </div>
-          </div>
-
-          <div class="note">
-            Simpan bukti wawancara ini sebagai tanda sah telah mengikuti tahapan Tes Wawancara SPMB 2026/2027 SMK Dwija Praja Kota Pekalongan.
-          </div>
-        </div>
-        <script>
-          window.onload = function() {
-            window.focus();
-            window.print();
-          };
-        </script>
-      </body>
-      </html>
-    `);
-    printWindow.document.close();
   };
 
   if (successResult) {
