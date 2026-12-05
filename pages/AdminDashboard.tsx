@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { api } from '../services/api';
+import { SPREADSHEET_URL } from '../constants';
 import { StudentRegistration, WawancaraRecord } from '../types';
+import { cetakBuktiPendaftaran, cetakBuktiWawancara } from '../utils/printTemplates';
 
 const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -32,6 +34,18 @@ const AdminDashboard: React.FC = () => {
   }, [isLoggedIn]);
 
   if (!isLoggedIn) return <Navigate to="/admin/login" />;
+
+  const findMatchedStudent = (regNo: string) => {
+    const cleanDigits = (regNo || '').replace(/\D/g, '');
+    const targetSuffix = cleanDigits ? ('000' + cleanDigits).slice(-4) : '';
+    return (
+      data.find(
+        (s) =>
+          s.nomorPendaftaran.toLowerCase() === (regNo || '').toLowerCase() ||
+          (targetSuffix && s.nomorPendaftaran.endsWith('-' + targetSuffix))
+      ) || null
+    );
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
@@ -75,7 +89,9 @@ const AdminDashboard: React.FC = () => {
         <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
           <div>
             <h2 className="text-3xl font-black text-slate-800 tracking-tight">Dashboard Admin</h2>
-            <p className="text-slate-500 mt-1">Data sinkron otomatis dengan <span className="text-green-600 font-bold">Google Spreadsheet</span>.</p>
+            <p className="text-slate-500 mt-1">
+              Data sinkron otomatis ke sheet <span className="text-blue-600 font-bold">PENDAFTARAN</span> &amp; <span className="text-amber-600 font-bold">WAWANCARA</span>.
+            </p>
           </div>
           <button 
             onClick={fetchData} 
@@ -90,24 +106,20 @@ const AdminDashboard: React.FC = () => {
           <div className="space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 animate-fadeIn">
               <div className="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 relative overflow-hidden group">
-                <div className="absolute -right-4 -top-4 w-24 h-24 bg-blue-50 rounded-full group-hover:scale-150 transition-transform duration-700 opacity-50"></div>
                 <p className="text-slate-400 text-xs font-black uppercase tracking-[0.2em] mb-4">Total Pendaftar</p>
                 <p className="text-6xl font-black text-slate-900 leading-none">{data.length}</p>
-                <div className="mt-6 flex items-center gap-2 text-xs font-bold text-green-600">
-                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M12 7a1 1 0 110-2h5V3a1 1 0 011 1v5h-2a1 1 0 11-2 0V7zM4 13a1 1 0 011-1h5V9a1 1 0 011 1v5h-2a1 1 0 11-2 0v-2H5a1 1 0 110-2z" clipRule="evenodd"/></svg>
-                   Terarsip di Sheets
+                <div className="mt-6 flex items-center gap-2 text-xs font-bold text-blue-600">
+                   Sheet PENDAFTARAN
                 </div>
               </div>
               <div className="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 relative overflow-hidden group">
-                <div className="absolute -right-4 -top-4 w-24 h-24 bg-amber-50 rounded-full group-hover:scale-150 transition-transform duration-700 opacity-50"></div>
                 <p className="text-slate-400 text-xs font-black uppercase tracking-[0.2em] mb-4">Sudah Wawancara</p>
                 <p className="text-6xl font-black text-slate-900 leading-none">{wawancaraData.length}</p>
                 <div className="mt-6 flex items-center gap-2 text-xs font-bold text-amber-600">
-                   Tersimpan di Tab Wawancara
+                   Sheet WAWANCARA
                 </div>
               </div>
               <div className="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 relative overflow-hidden group">
-                <div className="absolute -right-4 -top-4 w-24 h-24 bg-green-50 rounded-full group-hover:scale-150 transition-transform duration-700 opacity-50"></div>
                 <p className="text-slate-400 text-xs font-black uppercase tracking-[0.2em] mb-4">Grup Terakhir</p>
                 <p className="text-6xl font-black text-slate-900 leading-none">{Math.floor((data.length - 1) / 200) + 1 || 1}</p>
                 <div className="mt-6 flex items-center gap-2 text-xs font-bold text-slate-500">
@@ -117,15 +129,12 @@ const AdminDashboard: React.FC = () => {
             </div>
             
             <div className="bg-slate-900 p-12 rounded-[3rem] text-white shadow-2xl relative overflow-hidden">
-               <div className="absolute right-0 bottom-0 opacity-10">
-                 <svg className="w-96 h-96" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"></path></svg>
-               </div>
                <h3 className="text-3xl font-black mb-4">Rekapitulasi Spreadsheet</h3>
                <p className="text-slate-400 max-w-xl text-lg leading-relaxed mb-8">
-                 Seluruh data formulir pendaftaran dan hasil tes wawancara tersinkron otomatis ke dalam Google Spreadsheet.
+                 Data pendaftaran tersimpan di tab sheet <strong className="text-white">PENDAFTARAN</strong> dan hasil tes wawancara tersimpan di tab sheet <strong className="text-white">WAWANCARA</strong> dalam satu Google Spreadsheet.
                </p>
-               <div className="flex gap-4">
-                  <a href="https://docs.google.com/spreadsheets/d/17_33_slf7dnusMRILQJT54vk5y_1Y126a23PsWa6SHc/edit" target="_blank" rel="noreferrer" className="px-8 py-4 bg-white text-slate-900 rounded-2xl font-bold hover:bg-slate-100 transition shadow-lg flex items-center gap-3">
+               <div className="flex flex-wrap gap-4">
+                  <a href={SPREADSHEET_URL} target="_blank" rel="noreferrer" className="px-8 py-4 bg-white text-slate-900 rounded-2xl font-bold hover:bg-slate-100 transition shadow-lg flex items-center gap-3">
                     Buka Spreadsheet
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                   </a>
@@ -137,7 +146,7 @@ const AdminDashboard: React.FC = () => {
         {activeTab === 'list' && (
           <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden animate-fadeIn">
             <div className="p-8 border-b border-slate-50 flex justify-between items-center bg-slate-50/30">
-               <h3 className="text-xl font-bold text-slate-800">Database Pendaftar</h3>
+               <h3 className="text-xl font-bold text-slate-800">Database Pendaftar (Sheet PENDAFTARAN)</h3>
                <span className="px-4 py-1.5 bg-blue-100 text-blue-700 rounded-full text-xs font-black uppercase tracking-widest">{data.length} Peserta</span>
             </div>
             <div className="overflow-x-auto">
@@ -150,14 +159,13 @@ const AdminDashboard: React.FC = () => {
                     <th className="px-6 py-6">Jurusan 1</th>
                     <th className="px-6 py-6">Jurusan 2</th>
                     <th className="px-6 py-6">Petugas</th>
-                    <th className="px-6 py-6">Jadwal Wawancara</th>
                     <th className="px-6 py-6 text-center">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-sm">
                   {data.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="px-8 py-32 text-center text-slate-400 font-bold">
+                      <td colSpan={7} className="px-8 py-32 text-center text-slate-400 font-bold">
                         Belum ada data pendaftar.
                       </td>
                     </tr>
@@ -172,15 +180,18 @@ const AdminDashboard: React.FC = () => {
                       <td className="px-6 py-6 text-slate-700 font-semibold text-xs">{item.pilihanJurusan1}</td>
                       <td className="px-6 py-6 text-slate-500 text-xs">{item.pilihanJurusan2}</td>
                       <td className="px-6 py-6 text-slate-500 text-xs">{item.petugasPendaftaran || '-'}</td>
-                      <td className="px-6 py-6 whitespace-nowrap">
-                         <span className="px-3 py-1 bg-blue-50 text-blue-700 rounded-lg text-[10px] font-black border border-blue-100 uppercase">
-                           {item.jadwalSeleksi}
-                         </span>
-                      </td>
-                      <td className="px-6 py-6 text-center whitespace-nowrap">
-                        <a href={item.pdfUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-blue-600 transition-all shadow-md active:scale-95">
-                          Cek PDF
-                        </a>
+                      <td className="px-6 py-6 text-center whitespace-nowrap space-x-2">
+                        <button
+                          onClick={() => cetakBuktiPendaftaran(item)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all shadow-sm"
+                        >
+                          Cetak Blangko
+                        </button>
+                        {item.pdfUrl && !item.pdfUrl.startsWith('Error') && (
+                          <a href={item.pdfUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-700 transition-all shadow-sm">
+                            PDF
+                          </a>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -193,7 +204,7 @@ const AdminDashboard: React.FC = () => {
         {activeTab === 'wawancara' && (
           <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden animate-fadeIn">
             <div className="p-8 border-b border-slate-50 flex justify-between items-center bg-amber-50/40">
-               <h3 className="text-xl font-bold text-slate-800">Data Hasil Tes Wawancara</h3>
+               <h3 className="text-xl font-bold text-slate-800">Data Hasil Tes Wawancara (Sheet WAWANCARA)</h3>
                <span className="px-4 py-1.5 bg-amber-100 text-amber-800 rounded-full text-xs font-black uppercase tracking-widest">{wawancaraData.length} Peserta</span>
             </div>
             <div className="overflow-x-auto">
@@ -204,8 +215,8 @@ const AdminDashboard: React.FC = () => {
                     <th className="px-6 py-6">Nama / NIK</th>
                     <th className="px-6 py-6">NISN</th>
                     <th className="px-6 py-6">Buta Warna</th>
-                    <th className="px-6 py-6">Ekstrakurikuler</th>
                     <th className="px-6 py-6">Petugas Wawancara</th>
+                    <th className="px-6 py-6 text-center">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-sm">
@@ -228,8 +239,17 @@ const AdminDashboard: React.FC = () => {
                           {w.butaWarna || '-'}
                         </span>
                       </td>
-                      <td className="px-6 py-6 text-slate-600 text-xs max-w-xs">{w.ekstrakurikuler || '-'}</td>
                       <td className="px-6 py-6 text-slate-700 font-semibold text-xs">{w.petugasWawancara || '-'}</td>
+                      <td className="px-6 py-6 text-center whitespace-nowrap">
+                        <button
+                          onClick={() =>
+                            cetakBuktiWawancara(w, findMatchedStudent(w.nomorPendaftaran))
+                          }
+                          className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-500 text-slate-950 rounded-xl text-xs font-extrabold hover:bg-amber-400 transition-all shadow-sm"
+                        >
+                          Cetak Bukti
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
