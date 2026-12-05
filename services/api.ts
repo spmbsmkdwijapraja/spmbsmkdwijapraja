@@ -1,4 +1,3 @@
-
 import { GAS_WEB_APP_URL } from '../constants';
 import { RegistrationPayload, StudentRegistration } from '../types';
 
