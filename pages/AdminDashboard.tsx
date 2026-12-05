@@ -1,20 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { api } from '../services/api';
-import { StudentRegistration } from '../types';
+import { StudentRegistration, WawancaraRecord } from '../types';
 
 const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
   const [data, setData] = useState<StudentRegistration[]>([]);
+  const [wawancaraData, setWawancaraData] = useState<WawancaraRecord[]>([]);
   const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState<'list' | 'stats'>('stats');
+  const [activeTab, setActiveTab] = useState<'list' | 'wawancara' | 'stats'>('stats');
   const isLoggedIn = localStorage.getItem('admin_session') === 'true';
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      const registrations = await api.getAllRegistrations();
+      const [registrations, interviews] = await Promise.all([
+        api.getAllRegistrations(),
+        api.getAllWawancara(),
+      ]);
       setData(registrations);
+      setWawancaraData(interviews);
     } catch (err) {
       console.error(err);
     } finally {
@@ -50,6 +55,10 @@ const AdminDashboard: React.FC = () => {
           <button onClick={() => setActiveTab('list')} className={`w-full text-left px-6 py-4 rounded-2xl transition-all duration-300 flex items-center gap-4 ${activeTab === 'list' ? 'bg-blue-600 shadow-lg shadow-blue-600/20' : 'text-slate-400 hover:bg-slate-800'}`}>
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
             Data Pendaftar
+          </button>
+          <button onClick={() => setActiveTab('wawancara')} className={`w-full text-left px-6 py-4 rounded-2xl transition-all duration-300 flex items-center gap-4 ${activeTab === 'wawancara' ? 'bg-amber-500 text-slate-950 font-bold shadow-lg shadow-amber-500/20' : 'text-slate-400 hover:bg-slate-800'}`}>
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            Data Wawancara
           </button>
         </nav>
 
@@ -90,18 +99,18 @@ const AdminDashboard: React.FC = () => {
                 </div>
               </div>
               <div className="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 relative overflow-hidden group">
-                <div className="absolute -right-4 -top-4 w-24 h-24 bg-purple-50 rounded-full group-hover:scale-150 transition-transform duration-700 opacity-50"></div>
-                <p className="text-slate-400 text-xs font-black uppercase tracking-[0.2em] mb-4">Grup Terakhir</p>
-                <p className="text-6xl font-black text-slate-900 leading-none">{Math.floor((data.length - 1) / 200) + 1 || 1}</p>
-                <div className="mt-6 flex items-center gap-2 text-xs font-bold text-blue-600">
-                   Urutan pendaftar ke-{data.length}
+                <div className="absolute -right-4 -top-4 w-24 h-24 bg-amber-50 rounded-full group-hover:scale-150 transition-transform duration-700 opacity-50"></div>
+                <p className="text-slate-400 text-xs font-black uppercase tracking-[0.2em] mb-4">Sudah Wawancara</p>
+                <p className="text-6xl font-black text-slate-900 leading-none">{wawancaraData.length}</p>
+                <div className="mt-6 flex items-center gap-2 text-xs font-bold text-amber-600">
+                   Tersimpan di Tab Wawancara
                 </div>
               </div>
               <div className="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 relative overflow-hidden group">
                 <div className="absolute -right-4 -top-4 w-24 h-24 bg-green-50 rounded-full group-hover:scale-150 transition-transform duration-700 opacity-50"></div>
-                <p className="text-slate-400 text-xs font-black uppercase tracking-[0.2em] mb-4">Sistem Jadwal</p>
-                <p className="text-2xl font-black text-slate-900 mt-4 leading-tight text-green-600">OTOMATIS AKTIF</p>
-                <div className="mt-4 flex items-center gap-2 text-xs font-bold text-slate-500">
+                <p className="text-slate-400 text-xs font-black uppercase tracking-[0.2em] mb-4">Grup Terakhir</p>
+                <p className="text-6xl font-black text-slate-900 leading-none">{Math.floor((data.length - 1) / 200) + 1 || 1}</p>
+                <div className="mt-6 flex items-center gap-2 text-xs font-bold text-slate-500">
                    Tiap 200 orang ganti jadwal
                 </div>
               </div>
@@ -113,7 +122,7 @@ const AdminDashboard: React.FC = () => {
                </div>
                <h3 className="text-3xl font-black mb-4">Rekapitulasi Spreadsheet</h3>
                <p className="text-slate-400 max-w-xl text-lg leading-relaxed mb-8">
-                 Jadwal seleksi sekarang diatur langsung melalui kode backend script. Seluruh data pendaftar dan link PDF dapat diakses melalui tombol di bawah ini.
+                 Seluruh data formulir pendaftaran dan hasil tes wawancara tersinkron otomatis ke dalam Google Spreadsheet.
                </p>
                <div className="flex gap-4">
                   <a href="https://docs.google.com/spreadsheets/d/17_33_slf7dnusMRILQJT54vk5y_1Y126a23PsWa6SHc/edit" target="_blank" rel="noreferrer" className="px-8 py-4 bg-white text-slate-900 rounded-2xl font-bold hover:bg-slate-100 transition shadow-lg flex items-center gap-3">
@@ -148,11 +157,8 @@ const AdminDashboard: React.FC = () => {
                 <tbody className="divide-y divide-slate-100 text-sm">
                   {data.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="px-8 py-32 text-center">
-                         <div className="flex flex-col items-center gap-4 text-slate-400">
-                           <svg className="w-16 h-16 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
-                           <p className="font-bold">Belum ada data pendaftar.</p>
-                         </div>
+                      <td colSpan={8} className="px-8 py-32 text-center text-slate-400 font-bold">
+                        Belum ada data pendaftar.
                       </td>
                     </tr>
                   ) : data.map(item => (
@@ -173,10 +179,57 @@ const AdminDashboard: React.FC = () => {
                       </td>
                       <td className="px-6 py-6 text-center whitespace-nowrap">
                         <a href={item.pdfUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-blue-600 transition-all shadow-md active:scale-95">
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                           Cek PDF
                         </a>
                       </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'wawancara' && (
+          <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden animate-fadeIn">
+            <div className="p-8 border-b border-slate-50 flex justify-between items-center bg-amber-50/40">
+               <h3 className="text-xl font-bold text-slate-800">Data Hasil Tes Wawancara</h3>
+               <span className="px-4 py-1.5 bg-amber-100 text-amber-800 rounded-full text-xs font-black uppercase tracking-widest">{wawancaraData.length} Peserta</span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead className="bg-slate-50/50 text-slate-500 text-[10px] font-black uppercase tracking-[0.2em]">
+                  <tr>
+                    <th className="px-6 py-6">No. Daftar</th>
+                    <th className="px-6 py-6">Nama / NIK</th>
+                    <th className="px-6 py-6">NISN</th>
+                    <th className="px-6 py-6">Buta Warna</th>
+                    <th className="px-6 py-6">Ekstrakurikuler</th>
+                    <th className="px-6 py-6">Petugas Wawancara</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm">
+                  {wawancaraData.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-8 py-32 text-center text-slate-400 font-bold">
+                        Belum ada data tes wawancara.
+                      </td>
+                    </tr>
+                  ) : wawancaraData.map((w, idx) => (
+                    <tr key={idx} className="hover:bg-slate-50 transition-colors">
+                      <td className="px-6 py-6 font-black text-blue-600 whitespace-nowrap">{w.nomorPendaftaran}</td>
+                      <td className="px-6 py-6">
+                        <div className="font-bold text-slate-800">{w.namaSiswa || '-'}</div>
+                        <div className="text-[11px] text-slate-400 font-medium">NIK: {w.nik}</div>
+                      </td>
+                      <td className="px-6 py-6 text-slate-600 font-medium">{w.nisn || '-'}</td>
+                      <td className="px-6 py-6">
+                        <span className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase ${w.butaWarna === 'Tidak' ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'}`}>
+                          {w.butaWarna || '-'}
+                        </span>
+                      </td>
+                      <td className="px-6 py-6 text-slate-600 text-xs max-w-xs">{w.ekstrakurikuler || '-'}</td>
+                      <td className="px-6 py-6 text-slate-700 font-semibold text-xs">{w.petugasWawancara || '-'}</td>
                     </tr>
                   ))}
                 </tbody>
