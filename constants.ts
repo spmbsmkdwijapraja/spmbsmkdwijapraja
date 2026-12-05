@@ -1,4 +1,7 @@
-export const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwGnej9wVNeKr3JtI2rQfLG3KkE__7-6Yas1FkKOWIZYZlHrDaD_y9UwD8xPZ9YVkBh/exec';
+export const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOY_ANDA/exec';
+
+export const SPREADSHEET_URL =
+  'https://docs.google.com/spreadsheets/d/17_33_slf7dnusMRILQJT54vk5y_1Y126a23PsWa6SHc/edit';
 
 export const ADMIN_CREDENTIALS = {
   username: 'admin',
@@ -40,7 +43,6 @@ export const PETUGAS_OPTIONS = [
   'ANIS FITRI ALIMAH, S.Pd.',
 ];
 
-// Opsi Formulir Tes Wawancara SPMB 2026/2027
 export const KEWARGANEGARAAN_OPTIONS = [
   'WNI (Warga Negara Indonesia)',
   'WNA (Warga Negara Asing)',
