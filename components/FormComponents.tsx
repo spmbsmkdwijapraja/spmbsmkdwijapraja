@@ -1,7 +1,5 @@
-
 import React from 'react';
 
-// Use AllHTMLAttributes to support props like 'rows' and shared attributes across input, textarea, and select.
 interface InputProps extends React.AllHTMLAttributes<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> {
   label: string;
   error?: string;
