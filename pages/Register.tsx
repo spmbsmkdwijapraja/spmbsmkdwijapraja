@@ -352,7 +352,7 @@ const Register: React.FC = () => {
             <section>
               <SectionTitle number="03" title="Informasi Pendaftaran" />
               <FormSelect
-                label="Dari mana Anda mendapat Informasi tentang Pendaftaran Peserta Didik Baru SMK Dwija Praja"
+                label="-- Pilih --"
                 name="sumberInformasi"
                 value={formData.sumberInformasi}
                 options={INFO_SOURCES}
