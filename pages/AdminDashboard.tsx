@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { api } from '../services/api';
@@ -136,19 +135,20 @@ const AdminDashboard: React.FC = () => {
               <table className="w-full text-left">
                 <thead className="bg-slate-50/50 text-slate-500 text-[10px] font-black uppercase tracking-[0.2em]">
                   <tr>
-                    <th className="px-8 py-6">No. Daftar</th>
-                    <th className="px-8 py-6">Nama Lengkap</th>
-                    <th className="px-8 py-6">Asal Sekolah</th>
-                    <th className="px-8 py-6">Jurusan 1</th>      // ✅ Tambah
-                    <th className="px-8 py-6">Jurusan 2</th>      // ✅ Tambah
-                    <th className="px-8 py-6">Jadwal Wawancara</th>
-                    <th className="px-8 py-6 text-center">Aksi</th>
+                    <th className="px-6 py-6">No. Daftar</th>
+                    <th className="px-6 py-6">Nama Lengkap</th>
+                    <th className="px-6 py-6">Asal Sekolah</th>
+                    <th className="px-6 py-6">Jurusan 1</th>
+                    <th className="px-6 py-6">Jurusan 2</th>
+                    <th className="px-6 py-6">Petugas</th>
+                    <th className="px-6 py-6">Jadwal Wawancara</th>
+                    <th className="px-6 py-6 text-center">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-sm">
                   {data.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-8 py-32 text-center">
+                      <td colSpan={8} className="px-8 py-32 text-center">
                          <div className="flex flex-col items-center gap-4 text-slate-400">
                            <svg className="w-16 h-16 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
                            <p className="font-bold">Belum ada data pendaftar.</p>
@@ -157,20 +157,21 @@ const AdminDashboard: React.FC = () => {
                     </tr>
                   ) : data.map(item => (
                     <tr key={item.nomorPendaftaran} className="hover:bg-slate-50 transition-colors group">
-                      <td className="px-8 py-6 font-black text-blue-600 tracking-tight">{item.nomorPendaftaran}</td>
-                      <td className="px-8 py-6">
+                      <td className="px-6 py-6 font-black text-blue-600 tracking-tight whitespace-nowrap">{item.nomorPendaftaran}</td>
+                      <td className="px-6 py-6">
                         <div className="font-bold text-slate-800">{item.nama}</div>
-                        <div className="text-[10px] text-slate-400 font-medium uppercase mt-0.5 tracking-tighter">NIK: {item.nik}</div>
+                        <div className="text-[11px] text-slate-400 font-medium mt-0.5">WA: {item.teleponSiswa || item.telepon}</div>
                       </td>
-                      <td className="px-8 py-6 text-slate-500 font-medium">{item.asalSekolah}</td>
-                      <td>{item.pilihanJurusan1}</td>    // ✅ Tambah
-                      <td>{item.pilihanJurusan2}</td>    // ✅ Tambah
-                      <td className="px-8 py-6">
+                      <td className="px-6 py-6 text-slate-600 font-medium">{item.asalSekolah}</td>
+                      <td className="px-6 py-6 text-slate-700 font-semibold text-xs">{item.pilihanJurusan1}</td>
+                      <td className="px-6 py-6 text-slate-500 text-xs">{item.pilihanJurusan2}</td>
+                      <td className="px-6 py-6 text-slate-500 text-xs">{item.petugasPendaftaran || '-'}</td>
+                      <td className="px-6 py-6 whitespace-nowrap">
                          <span className="px-3 py-1 bg-blue-50 text-blue-700 rounded-lg text-[10px] font-black border border-blue-100 uppercase">
                            {item.jadwalSeleksi}
                          </span>
                       </td>
-                      <td className="px-8 py-6 text-center">
+                      <td className="px-6 py-6 text-center whitespace-nowrap">
                         <a href={item.pdfUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-blue-600 transition-all shadow-md active:scale-95">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                           Cek PDF
