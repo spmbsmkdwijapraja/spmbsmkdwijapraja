@@ -104,10 +104,14 @@ const Home: React.FC = () => {
                   Bebas Uang Gedung
                 </div>
               </div>
-              <div className="space-y-1">
-                <div className="text-3xl md:text-4xl font-black">4</div>
+              <div className="space-y-1 flex flex-col items-center justify-center">
+                <img
+                  src="https://lh3.googleusercontent.com/d/1GPbGe-8CYDdDI1sU74qQ6HaTXkQF46ln=w200"
+                  alt="Logo Jawa Tengah"
+                  className="h-9 md:h-10 w-auto object-contain drop-shadow-sm"
+                />
                 <div className="text-xs md:text-sm text-blue-100 font-bold tracking-widest">
-                  Kompetensi Keahlian Unggulan
+                  Sekolah Mitra Jawa Tengah
                 </div>
               </div>
             </div>
