@@ -6,6 +6,8 @@ import {
   INFO_SOURCES,
   JURUSAN_OPTIONS,
   PETUGAS_OPTIONS,
+  TAHUN_1,
+  TAHUN_AJARAN,
 } from '../constants';
 import { api } from '../services/api';
 
@@ -31,7 +33,7 @@ const Register: React.FC = () => {
     teleponSiswa: '',
     email: '',
     asalSekolah: '',
-    tahunLulus: '2026',
+    tahunLulus: TAHUN_1,
     pilihanJurusan1: '',
     pilihanJurusan2: '',
     sumberInformasi: '',
@@ -146,7 +148,7 @@ const Register: React.FC = () => {
       <div className="container mx-auto px-4 max-w-3xl">
         <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
           <div className="bg-blue-600 px-8 py-10 text-white">
-            <h2 className="text-2xl font-bold">FORMULIR SPMB 2026/2027</h2>
+            <h2 className="text-2xl font-bold">FORMULIR SPMB {TAHUN_AJARAN}</h2>
             <p className="text-blue-100 mt-2">SMK Dwija Praja Kota Pekalongan — Tanda * menunjukkan pertanyaan yang wajib diisi.</p>
           </div>
 
