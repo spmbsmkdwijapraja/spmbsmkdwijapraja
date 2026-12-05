@@ -1,5 +1,5 @@
 
-export const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOY_ANDA/exec';
+export const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw9GTBJGNLP1aNpvYVMMJN0WlogkCVb0VRGiCKRPuh0cStwa_8RjnGK0VP0bRVuRBJC/exec';
 
 export const ADMIN_CREDENTIALS = {
   username: 'admin',
