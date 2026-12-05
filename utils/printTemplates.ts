@@ -1,6 +1,7 @@
 import { StudentRegistration, WawancaraRecord } from '../types';
 
-const LOGO_URL = '/logo.jpg';
+const LOGO_URL =
+  'https://lh3.googleusercontent.com/d/1AGONAcojSECaZa88reEkEuBi9SB6w1bA=w300';
  
 const escapeHtml = (val?: string | number | null): string => {
   if (val === undefined || val === null || val === '') return '-';
