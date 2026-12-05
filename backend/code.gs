@@ -1,12 +1,11 @@
 
 /**
- * BACKEND GOOGLE APPS SCRIPT (SPMB INTEGRATION)
- * Masukkan kode ini di Extensions > Apps Script pada Google Spreadsheet Anda.
+ * BACKEND GOOGLE APPS SCRIPT (SPMB 2026/2027 - SMK DWIJA PRAJA)
  */
 
 const SPREADSHEET_ID = '17_33_slf7dnusMRILQJT54vk5y_1Y126a23PsWa6SHc';
-const FOLDER_ID_DRIVE = '1a1tTO1XqksEA0Udck95NV4yVTw8uNTKX'; 
-const TEMPLATE_DOC_ID = '17ph6ZALiRqh8fXaNHLYQzHc8uo5mSITPcMDf_AP8Hns'; 
+const FOLDER_ID_DRIVE = '1a1tTO1XqksEA0Udck95NV4yVTw8uNTKX';
+const TEMPLATE_DOC_ID = '17ph6ZALiRqh8fXaNHLYQzHc8uo5mSITPcMDf_AP8Hns';
 
 function getJadwalKonfigurasi(group) {
   const daftarJadwal = {
@@ -17,6 +16,43 @@ function getJadwalKonfigurasi(group) {
     "5": "Jumat, 17 Juli 2026 - 08:00 WIB"
   };
   return daftarJadwal[group.toString()] || "Akan diumumkan melalui WhatsApp";
+}
+
+function ensureHeader(sheet) {
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      'Timestamp',
+      'No Pendaftaran',
+      'Nama Lengkap',
+      'Jenis Kelamin',
+      'Agama',
+      'Tempat Lahir',
+      'Tanggal Lahir',
+      'Alamat',
+      'Desa/Kelurahan',
+      'RT',
+      'RW',
+      'Kecamatan',
+      'Kabupaten/Kota',
+      'Provinsi',
+      'No. HP/WA Siswa',
+      'Alamat Email',
+      'Asal Sekolah/SMP/MTs/Sederajat',
+      'Tahun Lulus',
+      'Pilihan Jurusan ke 1',
+      'Pilihan Jurusan ke 2',
+      'Sumber Informasi',
+      'Nama Orangtua/Wali Murid',
+      'No. HP/WA Orangtua/Wali Murid',
+      'Petugas Pendaftaran',
+      'Jadwal Seleksi',
+      'Link Bukti PDF'
+    ]);
+  }
+}
+
+function doGet() {
+  return responseSuccess({ status: 'SPMB Backend Active' });
 }
 
 function doPost(e) {
@@ -37,89 +73,62 @@ function doPost(e) {
 function handleRegistration(data) {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const sheet = ss.getSheets()[0];
+  ensureHeader(sheet);
+
   const folder = DriveApp.getFolderById(FOLDER_ID_DRIVE);
-  
   const lastRow = sheet.getLastRow();
-  const nextNumber = lastRow; 
+  const nextNumber = lastRow;
   const regNo = "SPMB-2026-" + ("000" + nextNumber).slice(-4);
-  
+
   const group = Math.floor((nextNumber - 1) / 200) + 1;
   const jadwal = getJadwalKonfigurasi(group);
 
-  // Upload berkas (Wajib & Opsional)
-  const docLinks = {};
-  const allFiles = ['akta', 'kk', 'nisn', 'rapor', 'ijazahSMPMTsSederajat', 'kip', 'pkh', 'kks', 'bpjs'];
-  allFiles.forEach(key => {
-    if (data.dokumen[key] && data.dokumen[key].includes('base64,')) {
-      docLinks[key] = uploadBase64File(data.dokumen[key], key.toUpperCase() + "-" + data.nama.toUpperCase(), folder);
-    } else {
-      docLinks[key] = "";
-    }
-  });
+  const namaKapital = (data.nama || "").toString().trim().toUpperCase();
+  const noHpSiswa = (data.teleponSiswa || data.telepon || "").toString().trim();
+  const noHpOrtu = (data.teleponOrtuWali || "").toString().trim();
+  const petugas = (data.petugasPendaftaran || "").toString().trim() || "-";
 
-  // Generate PDF
-  const pdfUrl = generatePdf(regNo, data, jadwal, folder);
+  const pdfUrl = generatePdf(
+    regNo,
+    {
+      ...data,
+      nama: namaKapital,
+      teleponSiswa: noHpSiswa,
+      petugasPendaftaran: petugas
+    },
+    jadwal,
+    folder
+  );
 
-  // Menyusun baris LENGKAP (Total seluruh field di Form)
   const rowData = [
-    new Date(),           // 0: Timestamp
-    regNo,                // 1: No Pendaftaran
-    data.nama,            // 2: Nama Siswa
-    data.nik,             // 3: NIK Siswa
-    data.nisn,            // 4: NISN Siswa
-    data.telepon,         // 5: Telepon Siswa
-    data.tempatLahir,     // 6: Tempat Lahir Siswa
-    data.tanggalLahir,    // 7: Tanggal Lahir Siswa
-    data.jenisKelamin,    // 8: Jenis Kelamin
-    data.agama,           // 9: Agama
-    data.asalSekolah,     // 10: Sekolah Asal
-    data.npsnSekolah,     // 11: NPSN Sekolah
-    data.tahunLulus,      // 12: Tahun Lulus
-    data.pilihanJurusan1, // 13: Sudah ada (pastikan urutan)
-    data.pilihanJurusan2, // 14: Sudah ada
-    data.alamat,          // 15: Alamat (Jalan/Dusun)
-    data.desa,            // 16: Desa
-    data.rT,              // 17: Tambah ini
-    data.rW,              // 18: Tambah ini
-    data.kecamatan,       // 19: Kecamatan
-    data.kabupatenKota,   // 20: Kabupaten/Kota
-    data.kodePos,         // 21: Kode Pos
-    data.statusKeluarga,  // 22: Status dalam Keluarga
-    data.anakKe,          // 23: Anak Ke
-    data.jumlahSaudara,   // 24: Jumlah Saudara
-    data.nomorKK,         // 25: Nomor KK
-    
-    // DATA AYAH (26-31)
-    data.ayah.nama, 
-    data.ayah.nik, 
-    data.ayah.pendidikan, 
-    data.ayah.pekerjaan, 
-    data.ayah.penghasilan, 
-    data.ayah.telepon,
-    
-    // DATA IBU (32-37)
-    data.ibu.nama, 
-    data.ibu.nik, 
-    data.ibu.pendidikan, 
-    data.ibu.pekerjaan, 
-    data.ibu.penghasilan, 
-    data.ibu.telepon,
-    
-    // DATA WALI (38-43)
-    (data.wali && data.wali.status === 'Ada Wali') ? data.wali.nama : "-", 
-    (data.wali && data.wali.status === 'Ada Wali') ? data.wali.nik : "-", 
-    (data.wali && data.wali.status === 'Ada Wali') ? data.wali.pendidikan : "-", 
-    (data.wali && data.wali.status === 'Ada Wali') ? data.wali.pekerjaan : "-", 
-    (data.wali && data.wali.status === 'Ada Wali') ? data.wali.penghasilan : "-", 
-    (data.wali && data.wali.status === 'Ada Wali') ? data.wali.telepon : "-",
-    
-    jadwal, // 44
-    pdfUrl, // 45
-    
-    // DOKUMEN (46-54)
-    docLinks.akta, docLinks.kk, docLinks.nisn, docLinks.rapor, docLinks.ijazahSMPMTsSederajat, docLinks.kip, docLinks.pkh, docLinks.kks, docLinks.bpjs
+    new Date(),                   // 0: Timestamp
+    regNo,                        // 1: No Pendaftaran
+    namaKapital,                  // 2: Nama Lengkap
+    data.jenisKelamin || "",      // 3: Jenis Kelamin
+    data.agama || "",             // 4: Agama
+    data.tempatLahir || "",       // 5: Tempat Lahir
+    data.tanggalLahir || "",      // 6: Tanggal Lahir
+    data.alamat || "",            // 7: Alamat
+    data.desa || "",              // 8: Desa/Kelurahan
+    data.rT || "",                // 9: RT
+    data.rW || "",                // 10: RW
+    data.kecamatan || "",         // 11: Kecamatan
+    data.kabupatenKota || "",     // 12: Kabupaten/Kota
+    data.provinsi || "",          // 13: Provinsi
+    "'" + noHpSiswa,              // 14: No. HP/WA Siswa
+    data.email || "-",            // 15: Alamat Email
+    data.asalSekolah || "",       // 16: Asal Sekolah
+    data.tahunLulus || "",        // 17: Tahun Lulus
+    data.pilihanJurusan1 || "",   // 18: Pilihan Jurusan ke 1
+    data.pilihanJurusan2 || "",   // 19: Pilihan Jurusan ke 2
+    data.sumberInformasi || "",   // 20: Sumber Informasi
+    data.namaOrtuWali || "",      // 21: Nama Orangtua/Wali Murid
+    "'" + noHpOrtu,               // 22: No. HP/WA Orangtua/Wali Murid
+    petugas,                      // 23: Petugas Pendaftaran
+    jadwal,                       // 24: Jadwal Seleksi
+    pdfUrl                        // 25: Link Bukti PDF
   ];
-  
+
   sheet.appendRow(rowData);
 
   return responseSuccess({
@@ -132,22 +141,34 @@ function handleRegistration(data) {
 function generatePdf(regNo, data, jadwal, folder) {
   try {
     const templateFile = DriveApp.getFileById(TEMPLATE_DOC_ID);
-    const copy = templateFile.makeCopy("BUKTI-" + regNo + "-" + data.nama.toUpperCase(), folder);
+    const copy = templateFile.makeCopy("BUKTI-" + regNo + "-" + data.nama, folder);
     const doc = DocumentApp.openById(copy.getId());
     const body = doc.getBody();
+
+    const alamatLengkap =
+      data.alamat +
+      ", Desa/Kel. " + data.desa +
+      ", RT " + data.rT + "/RW " + data.rW +
+      ", Kec. " + data.kecamatan +
+      ", " + data.kabupatenKota +
+      ", Prov. " + data.provinsi;
 
     const replacements = {
       '{{Nomor_Pendaftaran}}': regNo,
       '{{Nama}}': data.nama,
-      '{{NIK}}': data.nik,
-      '{{NISN}}': data.nisn,
-      '{{Tempat_Tanggal_Lahir}}': data.tempatLahir + ", " + data.tanggalLahir,
       '{{Jenis_Kelamin}}': data.jenisKelamin,
-      '{{Nomor_Telepon}}': data.telepon,
+      '{{Agama}}': data.agama,
+      '{{Tempat_Tanggal_Lahir}}': data.tempatLahir + ", " + data.tanggalLahir,
+      '{{Nomor_Telepon}}': data.teleponSiswa,
+      '{{Email}}': data.email || "-",
       '{{Asal_Sekolah}}': data.asalSekolah,
+      '{{Tahun_Lulus}}': data.tahunLulus,
       '{{Pilihan_Jurusan_1}}': data.pilihanJurusan1,
       '{{Pilihan_Jurusan_2}}': data.pilihanJurusan2,
-      '{{Alamat_Lengkap}}': data.alamat + ", Desa " + data.desa + ", RT " + data.rT + ", RW " + data.rW + ", Kec. " + data.kecamatan + ", " + data.kabupatenKota,
+      '{{Alamat_Lengkap}}': alamatLengkap,
+      '{{Nama_Ortu_Wali}}': data.namaOrtuWali,
+      '{{Telepon_Ortu_Wali}}': data.teleponOrtuWali,
+      '{{Petugas_Pendaftaran}}': data.petugasPendaftaran,
       '{{Jadwal_Seleksi}}': jadwal
     };
 
@@ -166,43 +187,54 @@ function generatePdf(regNo, data, jadwal, folder) {
   }
 }
 
-function uploadBase64File(base64Data, fileName, folder) {
-  try {
-    const splitData = base64Data.split(',');
-    const contentType = splitData[0].match(/:(.*?);/)[1];
-    const byteData = Utilities.base64Decode(splitData[1]);
-    const blob = Utilities.newBlob(byteData, contentType, fileName);
-    const file = folder.createFile(blob);
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    return file.getUrl();
-  } catch (e) {
-    return "Error Upload: " + e.toString();
-  }
-}
-
 function getRegistrations() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const sheet = ss.getSheets()[0];
+  if (sheet.getLastRow() <= 1) {
+    return responseSuccess({ list: [] });
+  }
+
   const data = sheet.getDataRange().getValues();
-  // Pemetaan index disesuaikan dengan urutan rowData baru
   const list = data.slice(1).map((row, i) => ({
     id: i,
+    timestamp: row[0],
     nomorPendaftaran: row[1],
     nama: row[2],
-    nik: row[3],
-    nisn: row[4],
-    telepon: row[5],
-    asalSekolah: row[10],
-    jadwalSeleksi: row[39], 
-    pdfUrl: row[40]
+    jenisKelamin: row[3],
+    agama: row[4],
+    tempatLahir: row[5],
+    tanggalLahir: row[6],
+    alamat: row[7],
+    desa: row[8],
+    rT: row[9],
+    rW: row[10],
+    kecamatan: row[11],
+    kabupatenKota: row[12],
+    provinsi: row[13],
+    teleponSiswa: row[14],
+    telepon: row[14],
+    email: row[15],
+    asalSekolah: row[16],
+    tahunLulus: row[17],
+    pilihanJurusan1: row[18],
+    pilihanJurusan2: row[19],
+    sumberInformasi: row[20],
+    namaOrtuWali: row[21],
+    teleponOrtuWali: row[22],
+    petugasPendaftaran: row[23],
+    jadwalSeleksi: row[24],
+    pdfUrl: row[25]
   }));
+
   return responseSuccess({ list });
 }
 
 function responseSuccess(data) {
-  return ContentService.createTextOutput(JSON.stringify({ success: true, ...data })).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify({ success: true, ...data }))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 function responseError(msg) {
-  return ContentService.createTextOutput(JSON.stringify({ success: false, error: msg })).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify({ success: false, error: msg }))
+    .setMimeType(ContentService.MimeType.JSON);
 }
