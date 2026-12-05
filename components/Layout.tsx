@@ -17,9 +17,10 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               <p className="text-xs text-blue-200 tracking-widest">Sistem Penerimaan Murid Baru</p>
             </div>
           </Link>
-          <nav className="flex items-center space-x-6 text-sm font-medium">
-            <Link to="/" className="hover:text-blue-200 transition py-2 flex items-center h-10">Beranda</Link>
+          <nav className="flex flex-wrap items-center justify-center gap-3 md:gap-4 text-sm font-medium">
+            <Link to="/" className="hover:text-blue-200 transition px-3 py-2 flex items-center h-10">Beranda</Link>
             <Link to="/register" className="bg-blue-600 px-5 py-2.5 rounded-full hover:bg-blue-500 transition shadow-md flex items-center h-10">Daftar Sekarang</Link>
+            <Link to="/wawancara" className="bg-amber-500 text-slate-950 font-bold px-5 py-2.5 rounded-full hover:bg-amber-400 transition shadow-md flex items-center h-10">Wawancara</Link>
           </nav>
         </div>
       </header>
