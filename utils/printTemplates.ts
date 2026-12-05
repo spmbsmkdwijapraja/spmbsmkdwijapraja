@@ -71,7 +71,7 @@ export const cetakBuktiPendaftaran = (reg: Partial<StudentRegistration>) => {
       `)}
       <div class="form-title">
         <div>FORMULIR PENDAFTARAN</div>
-        <div class="form-sub">SISTEM PENERIMAAN MURID BARU TAHUN AJARAN 2026/2027</div>
+        <div class="form-sub">SISTEM PENERIMAAN MURID BARU TAHUN AJARAN ${TAHUN_AJARAN}</div>
       </div>
 
       <table class="data-table">
@@ -473,7 +473,7 @@ export const cetakBuktiWawancara = (
 
         <div class="info-penting">
           <strong class="hdr">INFO PENTING!</strong>
-          Calon siswa wajib hadir pada Hari/Tanggal: <strong>Jum’at, 10 Juli 2026</strong> Pukul : <strong>07.00 WIB</strong> dengan berpakaian seragam Pramuka sekolah asal (SMP/MTs).
+          Calon siswa wajib hadir pada Hari/Tanggal: <strong>Jum’at, 10 Juli ${TAHUN_1}</strong> Pukul : <strong>07.00 WIB</strong> dengan berpakaian seragam Pramuka sekolah asal (SMP/MTs).
         </div>
       </div>
 
