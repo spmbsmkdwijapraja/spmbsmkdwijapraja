@@ -1,3 +1,4 @@
+import { TAHUN_1, TAHUN_AJARAN } from '../constants';
 import { StudentRegistration, WawancaraRecord } from '../types';
 
 const LOGO_URL =
