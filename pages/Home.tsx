@@ -96,7 +96,7 @@ const Home: React.FC = () => {
               </div>
               <div className="space-y-1 flex flex-col items-center justify-center">
                 <img
-                  src="https://lh3.googleusercontent.com/d/1GPbGe-8CYDdDI1sU74qQ6HaTXkQF46ln=w200-rp"
+                  src="https://lh3.googleusercontent.com/d/1GPbGe-8CYDdDI1sU74qQ6HaTXkQF46ln=s0"
                   alt="Logo Jawa Tengah"
                   className="h-10 md:h-11 w-auto object-contain drop-shadow-sm"
                 />
