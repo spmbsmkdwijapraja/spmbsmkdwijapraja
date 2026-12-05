@@ -3,6 +3,28 @@ export const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwGnej9w
 export const SPREADSHEET_URL =
   'https://docs.google.com/spreadsheets/d/17_33_slf7dnusMRILQJT54vk5y_1Y126a23PsWa6SHc/edit';
 
+export const getTahunAjaranInfo = () => {
+  const now = new Date();
+  const month = now.getMonth() + 1; // 1 - 12
+  const year = now.getFullYear();
+
+  // Mulai Oktober (bulan >= 10), tahun ajaran maju ke tahun berikutnya
+  const tahun1 = month >= 10 ? year + 1 : year;
+  const tahun2 = tahun1 + 1;
+
+  return {
+    tahun1: String(tahun1),
+    tahun2: String(tahun2),
+    tahunAjaran: `${tahun1}/${tahun2}`,
+  };
+};
+
+export const {
+  tahun1: TAHUN_1,
+  tahun2: TAHUN_2,
+  tahunAjaran: TAHUN_AJARAN,
+} = getTahunAjaranInfo();
+
 export const ADMIN_CREDENTIALS = {
   username: 'admin',
   password: 'password123',
