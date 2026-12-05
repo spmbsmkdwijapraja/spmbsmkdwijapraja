@@ -16,6 +16,7 @@ import {
   PENGHASILAN_OPTIONS,
   PETUGAS_WAWANCARA_OPTIONS,
   SUMBER_PEMBIAYAAN_OPTIONS,
+  TAHUN_AJARAN,
   TEMPAT_TINGGAL_OPTIONS,
   YA_TIDAK_OPTIONS,
 } from '../constants';
@@ -206,7 +207,7 @@ const Wawancara: React.FC = () => {
               </div>
               <h2 className="text-3xl font-black mb-1">Tes Wawancara Selesai!</h2>
               <p className="font-semibold text-slate-900/80">
-                Data wawancara SPMB 2026/2027 telah tersimpan.
+                Data wawancara SPMB {TAHUN_AJARAN} telah tersimpan.
               </p>
             </div>
 
@@ -275,7 +276,7 @@ const Wawancara: React.FC = () => {
             <div className="inline-block px-3 py-1 bg-amber-500 text-slate-950 rounded-lg text-xs font-black uppercase tracking-widest mb-3">
               Tahap Seleksi
             </div>
-            <h2 className="text-2xl md:text-3xl font-black">TES WAWANCARA SPMB 2026/2027</h2>
+            <h2 className="text-2xl md:text-3xl font-black">TES WAWANCARA SPMB {TAHUN_AJARAN}</h2>
             <p className="text-slate-300 mt-2 text-sm">
               SMK Dwija Praja Kota Pekalongan — Tanda <span className="text-red-400 font-bold">*</span> menunjukkan pertanyaan yang wajib diisi.
             </p>
