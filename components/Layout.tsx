@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <div className="flex flex-col min-h-screen">
-      <header className="bg-blue-900 text-white shadow-lg">
+      <header className="sticky top-0 z-50 bg-blue-900 text-white shadow-md">
         <div className="container mx-auto px-4 py-6 flex flex-col md:flex-row justify-between items-center">
           <Link to="/" className="flex items-center space-x-3 mb-4 md:mb-0">
             <div className="bg-white p-1 rounded-xl shadow-sm flex items-center justify-center">
