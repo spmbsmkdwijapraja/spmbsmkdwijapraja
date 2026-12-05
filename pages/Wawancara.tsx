@@ -197,16 +197,10 @@ const Wawancara: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <button
-                  onClick={() => window.location.reload()}
-                  className="px-6 py-4 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition"
-                >
-                  Isi Wawancara Berikutnya
-                </button>
+              <div>
                 <Link
                   to="/"
-                  className="px-6 py-4 bg-slate-100 text-slate-700 rounded-2xl font-bold hover:bg-slate-200 transition"
+                  className="w-full py-4 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition shadow-lg block text-center"
                 >
                   Kembali ke Beranda
                 </Link>
