@@ -1,10 +1,16 @@
 import React from 'react';
 
-interface FormInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+interface FormInputProps {
   label: string;
   name: string;
+  type?: string;
   value: string | number;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onChange: (e: React.ChangeEvent<any>) => void;
+  placeholder?: string;
+  required?: boolean;
+  rows?: number;
+  className?: string;
+  [key: string]: any;
 }
 
 export const FormInput: React.FC<FormInputProps> = ({
@@ -15,37 +21,57 @@ export const FormInput: React.FC<FormInputProps> = ({
   onChange,
   placeholder,
   required = false,
+  rows = 3,
   className = '',
   ...rest
 }) => {
+  const baseClassName = `w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition ${className}`;
+
   return (
     <div className="mb-4">
       <label htmlFor={name} className="block text-sm font-bold text-slate-700 mb-2">
         {label}
         {required && <span className="text-red-500 ml-1">*</span>}
       </label>
-      <input
-        id={name}
-        name={name}
-        type={type}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        required={required}
-        className={`w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition ${className}`}
-        {...rest}
-      />
+      {type === 'textarea' ? (
+        <textarea
+          id={name}
+          name={name}
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          required={required}
+          rows={rows}
+          className={baseClassName}
+          {...rest}
+        />
+      ) : (
+        <input
+          id={name}
+          name={name}
+          type={type}
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          required={required}
+          className={baseClassName}
+          {...rest}
+        />
+      )}
     </div>
   );
 };
 
-interface FormSelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
+interface FormSelectProps {
   label: string;
   name: string;
   value: string;
-  onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  onChange: (e: React.ChangeEvent<any>) => void;
   options: string[];
   placeholder?: string;
+  required?: boolean;
+  className?: string;
+  [key: string]: any;
 }
 
 export const FormSelect: React.FC<FormSelectProps> = ({
@@ -85,41 +111,6 @@ export const FormSelect: React.FC<FormSelectProps> = ({
   );
 };
 
-interface FormTextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  label: string;
-  name: string;
-  value: string;
-  onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
-}
-
-export const FormTextarea: React.FC<FormTextareaProps> = ({
-  label,
-  name,
-  value,
-  onChange,
-  placeholder,
-  required = false,
-  rows = 3,
-  className = '',
-  ...rest
-}) => {
-  return (
-    <div className="mb-4">
-      <label htmlFor={name} className="block text-sm font-bold text-slate-700 mb-2">
-        {label}
-        {required && <span className="text-red-500 ml-1">*</span>}
-      </label>
-      <textarea
-        id={name}
-        name={name}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        required={required}
-        rows={rows}
-        className={`w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition ${className}`}
-        {...rest}
-      />
-    </div>
-  );
+export const FormTextarea: React.FC<FormInputProps> = (props) => {
+  return <FormInput {...props} type="textarea" />;
 };
