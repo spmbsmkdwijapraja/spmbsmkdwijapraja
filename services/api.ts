@@ -1,5 +1,10 @@
 import { GAS_WEB_APP_URL } from '../constants';
-import { RegistrationPayload, StudentRegistration } from '../types';
+import {
+  RegistrationPayload,
+  StudentRegistration,
+  WawancaraPayload,
+  WawancaraRecord,
+} from '../types';
 
 export const api = {
   async submitRegistration(payload: RegistrationPayload) {
@@ -20,6 +25,28 @@ export const api = {
     const result = await response.json();
     if (!result.success) {
       throw new Error(result.error || 'Gagal mengambil data pendaftar');
+    }
+    return result.list || [];
+  },
+
+  async submitWawancara(payload: WawancaraPayload) {
+    const response = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'wawancara', payload }),
+    });
+    return await response.json();
+  },
+
+  async getAllWawancara(): Promise<WawancaraRecord[]> {
+    const response = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'list_wawancara' }),
+    });
+    const result = await response.json();
+    if (!result.success) {
+      throw new Error(result.error || 'Gagal mengambil data wawancara');
     }
     return result.list || [];
   },
