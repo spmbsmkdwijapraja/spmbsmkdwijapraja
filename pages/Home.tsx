@@ -28,18 +28,8 @@ const Home: React.FC = () => {
     <div className="bg-white">
       {/* Hero Section */}
       <section className="relative py-24 md:py-32 bg-slate-900 overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-full">
-          <img
-            src="https://images.unsplash.com/photo-1523050853064-85572275ad44?auto=format&fit=crop&q=80&w=1920"
-            alt="School Background"
-            className="w-full h-full object-cover opacity-20"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src =
-                'https://images.unsplash.com/photo-1541339907198-e08756ebafe3?auto=format&fit=crop&q=80&w=1920';
-            }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-slate-900/50 via-transparent to-slate-900/80"></div>
-        </div>
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(37,99,235,0.28),_transparent_60%)]"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/60 via-slate-900/90 to-slate-950"></div>
 
         <div className="container mx-auto px-4 relative z-10 text-center">
           <div className="animate-fadeIn">
@@ -106,7 +96,7 @@ const Home: React.FC = () => {
               </div>
               <div className="space-y-1 flex flex-col items-center justify-center">
                 <img
-                  src="https://lh3.googleusercontent.com/d/1GPbGe-8CYDdDI1sU74qQ6HaTXkQF46ln=s0"
+                  src="https://lh3.googleusercontent.com/d/1GPbGe-8CYDdDI1sU74qQ6HaTXkQF46ln=w200-rp"
                   alt="Logo Jawa Tengah"
                   className="h-10 md:h-11 w-auto object-contain drop-shadow-sm"
                 />
