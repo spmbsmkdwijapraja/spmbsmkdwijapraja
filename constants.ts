@@ -1,7 +1,7 @@
-export const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwGnej9wVNeKr3JtI2rQfLG3KkE__7-6Yas1FkKOWIZYZlHrDaD_y9UwD8xPZ9YVkBh/exec';
+export const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxoSJL6Dz6tnDxjVgFhL3oOWx9th4CR7JCRLQSFZLDQIGQV_cmQLZPHK2Y5OE9mXvw/exec';
 
 export const SPREADSHEET_URL =
-  'https://docs.google.com/spreadsheets/d/17_33_slf7dnusMRILQJT54vk5y_1Y126a23PsWa6SHc/edit';
+  'https://docs.google.com/spreadsheets/d/10zz1-o3W-KNZHDp-DiJugVUu4G2gxxF-GnQgWqj5p7s/edit';
 
 export const getTahunAjaranInfo = () => {
   const now = new Date();
