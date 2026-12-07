@@ -75,9 +75,9 @@ const JURUSAN_CARDS = [
 
 const FAQ_LIST = [
   {
-    tanya: 'Apakah benar biaya pendaftaran dan uang gedung gratis (Rp 0)?',
+    tanya: 'Apakah benar uang gedung gratis (Rp 0)?',
     jawab:
-      'Benar. Calon peserta didik baru tidak dikenakan biaya pendaftaran maupun uang gedung (Rp 0) sesuai ketentuan program SPMB SMK Dwija Praja Kota Pekalongan.',
+      'Benar. Calon peserta didik baru dibebaskan dari biaya uang gedung (Rp 0) sesuai ketentuan program SPMB SMK Dwija Praja Kota Pekalongan. Untuk rincian administrasi pendaftaran dan daftar ulang dapat ditanyakan langsung kepada panitia SPMB saat wawancara.',
   },
   {
     tanya: 'Apa saja yang perlu dibawa saat mengikuti Tes Wawancara?',
