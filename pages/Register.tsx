@@ -163,7 +163,7 @@ const Register: React.FC = () => {
                     name="nama"
                     value={formData.nama}
                     onChange={handleChange}
-                    placeholder="CONTOH: AHMAD FAUZI"
+                    placeholder="CONTOH: SOELTONY AHMAD"
                     required
                   />
                   <p className="text-xs text-slate-500 -mt-3">Tulis dengan huruf besar/kapital</p>
