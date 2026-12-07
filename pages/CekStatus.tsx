@@ -1,21 +1,21 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { TAHUN_AJARAN } from '../constants';
 import { api } from '../services/api';
 
 const CekStatus: React.FC = () => {
-  const [query, setQuery] = useState('');
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(searchParams.get('q') || '');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
 
-  const handleSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!query.trim()) return;
+  const fetchStatus = async (searchValue: string) => {
+    const clean = searchValue.trim();
+    if (!clean) return;
 
     setLoading(true);
-    setResult(null);
     try {
-      const res = await api.lookupSiswa(query.trim());
+      const res = await api.lookupSiswa(clean);
       setResult(res);
     } catch {
       alert('Terjadi kesalahan koneksi ke server.');
@@ -24,7 +24,26 @@ const CekStatus: React.FC = () => {
     }
   };
 
-  const buildWhatsAppUrl = (student: any, sudahWawancara: boolean) => {
+  useEffect(() => {
+    const initialQuery = searchParams.get('q');
+    if (initialQuery) {
+      setQuery(initialQuery);
+      fetchStatus(initialQuery);
+    }
+  }, [searchParams]);
+
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setResult(null);
+    await fetchStatus(query);
+  };
+
+  const buildWhatsAppUrl = (
+    student: any,
+    sudahWawancara: boolean,
+    pdfPendaftaran: string,
+    pdfWawancara: string
+  ) => {
     const pesan = [
       `*BUKTI PENDAFTARAN SPMB ${TAHUN_AJARAN}*`,
       `*SMK DWIJA PRAJA KOTA PEKALONGAN*`,
@@ -36,15 +55,19 @@ const CekStatus: React.FC = () => {
       `Pilihan Jurusan 2 : ${student.pilihanJurusan2 || '-'}`,
       `Jadwal Seleksi : ${student.jadwalSeleksi || '-'}`,
       `Status Wawancara : ${sudahWawancara ? 'Sudah Selesai' : 'Belum Wawancara'}`,
-      student.pdfUrl && student.pdfUrl.startsWith('http')
-        ? `Unduh Bukti PDF : ${student.pdfUrl}`
-        : '',
+      pdfPendaftaran ? `Bukti Pendaftaran (PDF) : ${pdfPendaftaran}` : '',
+      pdfWawancara ? `Bukti Wawancara (PDF) : ${pdfWawancara}` : '',
     ]
       .filter(Boolean)
       .join('\n');
 
     return `https://wa.me/?text=${encodeURIComponent(pesan)}`;
   };
+
+  const pdfPendaftaranUrl =
+    result?.pdfPendaftaranUrl || result?.student?.pdfUrl || '';
+  const pdfWawancaraUrl =
+    result?.pdfWawancaraUrl || result?.wawancara?.pdfWawancaraUrl || '';
 
   return (
     <div className="py-14 bg-slate-50 min-h-screen">
@@ -58,7 +81,8 @@ const CekStatus: React.FC = () => {
               Cek Status & Unduh Bukti SPMB {TAHUN_AJARAN}
             </h2>
             <p className="text-slate-300 mt-2 text-sm">
-              Masukkan <strong>Nomor Pendaftaran</strong> (contoh: 250) atau <strong>Nama Lengkap</strong> calon peserta didik.
+              Masukkan <strong>Nomor Pendaftaran</strong> (contoh: 250) atau{' '}
+              <strong>Nama Lengkap</strong> untuk mengunduh Bukti Pendaftaran dan Bukti Wawancara (PDF).
             </p>
           </div>
 
@@ -174,31 +198,68 @@ const CekStatus: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {result.student.pdfUrl && result.student.pdfUrl.startsWith('http') && (
-                    <a
-                      href={result.student.pdfUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="py-3.5 px-5 bg-blue-600 text-white rounded-xl font-bold text-sm text-center hover:bg-blue-700 transition shadow-md"
-                    >
-                      Unduh Bukti Pendaftaran (PDF)
-                    </a>
-                  )}
+                {/* Tombol Unduh File PDF dari Folder Autocrat */}
+                <div className="space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {pdfPendaftaranUrl ? (
+                      <a
+                        href={pdfPendaftaranUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="py-3.5 px-5 bg-blue-600 text-white rounded-xl font-bold text-sm text-center hover:bg-blue-700 transition shadow-md flex items-center justify-center gap-2"
+                      >
+                        Download Bukti Pendaftaran (PDF)
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => fetchStatus(result.student.nomorPendaftaran)}
+                        className="py-3.5 px-5 bg-slate-200 text-slate-700 rounded-xl font-bold text-sm text-center hover:bg-slate-300 transition"
+                      >
+                        PDF Pendaftaran Diproses — Klik Cek Ulang
+                      </button>
+                    )}
+
+                    {result.sudahWawancara && (
+                      pdfWawancaraUrl ? (
+                        <a
+                          href={pdfWawancaraUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="py-3.5 px-5 bg-amber-500 text-slate-950 rounded-xl font-black text-sm text-center hover:bg-amber-400 transition shadow-md flex items-center justify-center gap-2"
+                        >
+                          Download Bukti Wawancara (PDF)
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => fetchStatus(result.student.nomorPendaftaran)}
+                          className="py-3.5 px-5 bg-amber-100 text-amber-900 rounded-xl font-bold text-sm text-center hover:bg-amber-200 transition"
+                        >
+                          PDF Wawancara Diproses — Klik Cek Ulang
+                        </button>
+                      )
+                    )}
+                  </div>
 
                   <a
-                    href={buildWhatsAppUrl(result.student, result.sudahWawancara)}
+                    href={buildWhatsAppUrl(
+                      result.student,
+                      result.sudahWawancara,
+                      pdfPendaftaranUrl,
+                      pdfWawancaraUrl
+                    )}
                     target="_blank"
                     rel="noreferrer"
-                    className="py-3.5 px-5 bg-emerald-600 text-white rounded-xl font-bold text-sm text-center hover:bg-emerald-700 transition shadow-md"
+                    className="block w-full py-3.5 px-5 bg-emerald-600 text-white rounded-xl font-bold text-sm text-center hover:bg-emerald-700 transition shadow-md"
                   >
-                    Kirim Ringkasan ke WhatsApp
+                    Kirim Ringkasan & Link PDF ke WhatsApp
                   </a>
 
                   {!result.sudahWawancara && (
                     <Link
                       to="/wawancara"
-                      className="sm:col-span-2 py-3.5 px-5 bg-amber-500 text-slate-950 rounded-xl font-black text-sm text-center hover:bg-amber-400 transition shadow-md"
+                      className="block w-full py-3.5 px-5 bg-amber-500 text-slate-950 rounded-xl font-black text-sm text-center hover:bg-amber-400 transition shadow-md"
                     >
                       Lanjut Isi Form Tes Wawancara
                     </Link>
