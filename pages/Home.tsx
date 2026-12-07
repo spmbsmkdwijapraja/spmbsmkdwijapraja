@@ -21,6 +21,12 @@ const JURUSAN_CARDS = [
       'Mempelajari desain grafis, ilustrasi digital, fotografi, videografi, UI/UX, dan produksi konten kreatif berbasis standar industri.',
     prospek: 'Desainer Grafis, Content Creator, Video Editor, Fotografer, UI/UX Designer',
     warna: 'from-blue-600 to-cyan-500',
+    iconBg: 'bg-blue-50 text-blue-600 border-blue-100 group-hover:bg-blue-600 group-hover:text-white',
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4L16.5 3.5z" />
+      </svg>
+    ),
   },
   {
     kode: 'TKL',
@@ -29,6 +35,12 @@ const JURUSAN_CARDS = [
       'Menguasai instalasi listrik penerangan, tenaga industri, sistem otomasi PLC, perawatan panel listrik, serta keselamatan kerja kelistrikan.',
     prospek: 'Teknisi Instalasi Industri, Operator Otomasi & PLC, Teknisi Pemeliharaan Listrik',
     warna: 'from-amber-500 to-orange-500',
+    iconBg: 'bg-amber-50 text-amber-600 border-amber-100 group-hover:bg-amber-500 group-hover:text-white',
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg>
+    ),
   },
   {
     kode: 'TPFL',
@@ -37,6 +49,13 @@ const JURUSAN_CARDS = [
       'Praktik pengelasan SMAW, GMAW/MIG, GTAW/TIG, pembacaan gambar teknik konstruksi baja, dan fabrikasi komponen logam presisi.',
     prospek: 'Welder Bersertifikat, Fabrikator Konstruksi Baja, Quality Control Pengelasan',
     warna: 'from-emerald-600 to-teal-500',
+    iconBg: 'bg-emerald-50 text-emerald-600 border-emerald-100 group-hover:bg-emerald-600 group-hover:text-white',
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z" />
+      </svg>
+    ),
   },
   {
     kode: 'TO',
@@ -45,6 +64,12 @@ const JURUSAN_CARDS = [
       'Perawatan dan perbaikan mesin kendaraan ringan, sistem kelistrikan otomotif, sasis, pemindah tenaga, serta diagnostik injeksi modern.',
     prospek: 'Mekanik Bengkel Resmi, Teknisi Diagnostik Otomotif, Wirausaha Bengkel',
     warna: 'from-indigo-600 to-purple-600',
+    iconBg: 'bg-indigo-50 text-indigo-600 border-indigo-100 group-hover:bg-indigo-600 group-hover:text-white',
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
+      </svg>
+    ),
   },
 ];
 
@@ -265,18 +290,25 @@ const Home: React.FC = () => {
             {JURUSAN_CARDS.map((jur) => (
               <div
                 key={jur.kode}
-                className="bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+                className="group bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center gap-3 mb-4">
-                    <span
-                      className={`px-3.5 py-1.5 rounded-xl bg-gradient-to-r ${jur.warna} text-white text-xs font-black tracking-wider shadow-sm`}
+                  <div className="flex items-start justify-between gap-4 mb-4">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={`px-3.5 py-1.5 rounded-xl bg-gradient-to-r ${jur.warna} text-white text-xs font-black tracking-wider shadow-sm shrink-0`}
+                      >
+                        {jur.kode}
+                      </span>
+                      <h4 className="text-xl font-extrabold text-slate-900 leading-snug">
+                        {jur.nama}
+                      </h4>
+                    </div>
+                    <div
+                      className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-105 ${jur.iconBg}`}
                     >
-                      {jur.kode}
-                    </span>
-                    <h4 className="text-xl font-extrabold text-slate-900">
-                      {jur.nama}
-                    </h4>
+                      {jur.icon}
+                    </div>
                   </div>
                   <p className="text-sm text-slate-600 leading-relaxed mb-5">
                     {jur.deskripsi}
