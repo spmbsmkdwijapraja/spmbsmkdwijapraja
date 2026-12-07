@@ -38,6 +38,18 @@ export const api = {
     return await response.json();
   },
 
+  async lookupSiswa(query: string) {
+    const response = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'lookup',
+        payload: { query },
+      }),
+    });
+    return response.json();
+  },
+
   async getAllWawancara(): Promise<WawancaraRecord[]> {
     const response = await fetch(GAS_WEB_APP_URL, {
       method: 'POST',
