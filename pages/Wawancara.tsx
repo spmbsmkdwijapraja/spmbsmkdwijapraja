@@ -26,7 +26,19 @@ import { cetakBuktiWawancara } from '../utils/printTemplates';
 
 const Wawancara: React.FC = () => {
   const [loading, setLoading] = useState(false);
+  const [checkingSiswa, setCheckingSiswa] = useState(false);
   const [petugasLain, setPetugasLain] = useState(false);
+
+  const [siswaPreview, setSiswaPreview] = useState<{
+    status: 'found' | 'not_found';
+    nomorPendaftaran?: string;
+    nama?: string;
+    asalSekolah?: string;
+    pilihanJurusan1?: string;
+    pilihanJurusan2?: string;
+    sudahWawancara?: boolean;
+  } | null>(null);
+
   const [successResult, setSuccessResult] = useState<{
     nomorPendaftaran: string;
     namaSiswa?: string;
@@ -80,9 +92,62 @@ const Wawancara: React.FC = () => {
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
+
+    if (name === 'nomorPendaftaran') {
+      setSiswaPreview(null);
+    }
+
+    if (name === 'nik') {
+      const digitsOnly = value.replace(/\D/g, '').slice(0, 16);
+      setFormData((prev) => ({ ...prev, nik: digitsOnly }));
+      return;
+    }
+
+    if (name === 'nisn') {
+      const digitsOnly = value.replace(/\D/g, '').slice(0, 10);
+      setFormData((prev) => ({ ...prev, nisn: digitsOnly }));
+      return;
+    }
+
+    if (name === 'teleponOrtuWali') {
+      const digitsOnly = value.replace(/\D/g, '').slice(0, 15);
+      setFormData((prev) => ({ ...prev, teleponOrtuWali: digitsOnly }));
+      return;
+    }
+
     const upperFields = ['namaAyah', 'namaIbu', 'namaWali', 'namaKIP', 'petugasLainnya'];
     const formattedValue = upperFields.includes(name) ? value.toUpperCase() : value;
     setFormData((prev) => ({ ...prev, [name]: formattedValue }));
+  };
+
+  const handleCekSiswa = async () => {
+    const q = formData.nomorPendaftaran.trim();
+    if (!q) {
+      return alert('Masukkan Nomor Pendaftaran terlebih dahulu (contoh: 250).');
+    }
+
+    setCheckingSiswa(true);
+    setSiswaPreview(null);
+    try {
+      const res = await api.lookupSiswa(q);
+      if (res.success && res.found && res.student) {
+        setSiswaPreview({
+          status: 'found',
+          nomorPendaftaran: res.student.nomorPendaftaran,
+          nama: res.student.nama,
+          asalSekolah: res.student.asalSekolah,
+          pilihanJurusan1: res.student.pilihanJurusan1,
+          pilihanJurusan2: res.student.pilihanJurusan2,
+          sudahWawancara: res.sudahWawancara,
+        });
+      } else {
+        setSiswaPreview({ status: 'not_found' });
+      }
+    } catch {
+      alert('Gagal memeriksa data siswa. Periksa koneksi internet.');
+    } finally {
+      setCheckingSiswa(false);
+    }
   };
 
   const toggleEkskul = (item: string) => {
@@ -103,8 +168,11 @@ const Wawancara: React.FC = () => {
     if (!formData.nomorPendaftaran.trim()) {
       return alert('NOMOR PENDAFTARAN wajib diisi (tulis angkanya saja).');
     }
-    if (!formData.nik.trim()) {
-      return alert('Nomor Induk Kependudukan (NIK) wajib diisi.');
+    if (formData.nik.trim().length !== 16) {
+      return alert('Nomor Induk Kependudukan (NIK) wajib berjumlah tepat 16 digit angka.');
+    }
+    if (formData.nisn.trim() && formData.nisn.trim().length !== 10) {
+      return alert('NISN wajib berjumlah tepat 10 digit angka (atau kosongkan jika belum tahu).');
     }
 
     setLoading(true);
@@ -289,29 +357,87 @@ const Wawancara: React.FC = () => {
 
               <div className="space-y-5">
                 <div>
-                  <FormInput
-                    label="NOMOR PENDAFTARAN"
-                    name="nomorPendaftaran"
-                    value={formData.nomorPendaftaran}
-                    onChange={handleChange}
-                    placeholder="Contoh: 250"
-                    required
-                  />
-                  <p className="text-xs text-slate-500 -mt-3">
-                    Tulis angkanya saja (cth No.Pend 250/XX ditulis: 250)
+                  <label htmlFor="nomorPendaftaran" className="block text-sm font-bold text-slate-700 mb-2">
+                    NOMOR PENDAFTARAN <span className="text-red-500 ml-1">*</span>
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <input
+                      id="nomorPendaftaran"
+                      name="nomorPendaftaran"
+                      type="text"
+                      value={formData.nomorPendaftaran}
+                      onChange={handleChange}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleCekSiswa();
+                        }
+                      }}
+                      placeholder="Contoh: 250"
+                      required
+                      className="flex-1 px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleCekSiswa}
+                      disabled={checkingSiswa}
+                      className="px-6 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition shadow-sm disabled:opacity-60 flex items-center justify-center gap-2 shrink-0"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                      </svg>
+                      {checkingSiswa ? 'Mencari...' : 'Cek Siswa'}
+                    </button>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1.5">
+                    Tulis angkanya saja (cth No.Pend 250/XX ditulis: 250), lalu klik <strong>Cek Siswa</strong> untuk memastikan nama cocok.
                   </p>
+
+                  {siswaPreview?.status === 'found' && (
+                    <div className="mt-3 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-black uppercase tracking-wider text-emerald-700">
+                          Data Ditemukan ({siswaPreview.nomorPendaftaran})
+                        </span>
+                        {siswaPreview.sudahWawancara && (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-200 text-amber-900">
+                            Sudah Pernah Wawancara
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-base font-black text-slate-900">{siswaPreview.nama}</div>
+                      <div className="text-xs text-slate-600">
+                        Asal Sekolah: <strong>{siswaPreview.asalSekolah || '-'}</strong>
+                      </div>
+                      <div className="text-xs text-slate-600">
+                        Pilihan 1: <strong>{siswaPreview.pilihanJurusan1 || '-'}</strong> | Pilihan 2:{' '}
+                        <strong>{siswaPreview.pilihanJurusan2 || '-'}</strong>
+                      </div>
+                    </div>
+                  )}
+
+                  {siswaPreview?.status === 'not_found' && (
+                    <div className="mt-3 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                      Nomor pendaftaran tersebut belum ditemukan di data pendaftaran online. Periksa kembali angkanya.
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <FormInput
-                    label="Nomor Induk Kependudukan (NIK)"
-                    name="nik"
-                    value={formData.nik}
-                    onChange={handleChange}
-                    placeholder="16 digit NIK"
-                    maxLength={16}
-                    required
-                  />
+                  <div>
+                    <FormInput
+                      label="Nomor Induk Kependudukan (NIK)"
+                      name="nik"
+                      value={formData.nik}
+                      onChange={handleChange}
+                      placeholder="16 digit angka NIK"
+                      maxLength={16}
+                      required
+                    />
+                    <p className="text-xs text-slate-500 -mt-3">
+                      Terisi: <strong>{formData.nik.length}/16</strong> digit angka
+                    </p>
+                  </div>
 
                   <div>
                     <FormInput
@@ -319,11 +445,11 @@ const Wawancara: React.FC = () => {
                       name="nisn"
                       value={formData.nisn}
                       onChange={handleChange}
-                      placeholder="10 digit NISN"
+                      placeholder="10 digit angka NISN"
                       maxLength={10}
                     />
                     <p className="text-xs text-slate-500 -mt-3 leading-relaxed">
-                      Bila tidak tahu NISN bisa dicari disini (Siapkan Nama Lengkap, Tempat, Tanggal Lahir dan Nama Ibu Kandung){' '}
+                      Terisi: <strong>{formData.nisn.length}/10</strong> digit. Bila tidak tahu NISN bisa dicari disini{' '}
                       <a
                         href="https://nisn.data.kemdikbud.go.id/index.php/Cindex/formcaribynama"
                         target="_blank"
@@ -387,7 +513,7 @@ const Wawancara: React.FC = () => {
                       options={JUMLAH_SAUDARA_OPTIONS}
                     />
                     <p className="text-xs text-slate-500 -mt-3 leading-relaxed">
-                      Jumlah saudara kandung yang dimiliki calon peserta didik. Jumlah saudara kandung dihitung tanpa menyertakan peserta didik dengan rumus jumlah kakak ditambah jumlah adik. Isikan 0 apabila anak tunggal.
+                      Jumlah saudara kandung dihitung tanpa menyertakan peserta didik (jumlah kakak + jumlah adik). Isikan 0 apabila anak tunggal.
                     </p>
                   </div>
                 </div>
