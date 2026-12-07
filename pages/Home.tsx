@@ -86,7 +86,7 @@ const Home: React.FC = () => {
   return (
     <div className="bg-white">
       {/* Hero Section */}
-      <section className="relative py-24 md:py-32 bg-slate-900 overflow-hidden">
+      <section className="relative pt-12 pb-24 md:pt-14 md:pb-28 bg-slate-900 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(37,99,235,0.28),_transparent_60%)]"></div>
         <div className="absolute inset-0 bg-gradient-to-b from-slate-900/60 via-slate-900/90 to-slate-950"></div>
 
