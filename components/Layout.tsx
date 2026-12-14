@@ -18,36 +18,41 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <div className="flex flex-col min-h-screen">
       <header className="sticky top-0 z-50 bg-blue-900 text-white shadow-md transform-gpu">
-        <div className="container mx-auto px-4 py-6 flex flex-col md:flex-row justify-between items-center">
-          <Link to="/" className="flex items-center space-x-3 mb-4 md:mb-0">
-            <div className="bg-white p-1 rounded-xl shadow-sm flex items-center justify-center">
+        <div className="container mx-auto px-3 sm:px-4 py-2.5 md:py-5 flex flex-col md:flex-row justify-between items-center gap-2 md:gap-0">
+          <Link to="/" className="flex items-center space-x-2.5 md:space-x-3">
+            <div className="bg-white p-1 rounded-lg md:rounded-xl shadow-sm flex items-center justify-center shrink-0">
               <img
                 src="https://lh3.googleusercontent.com/d/1AGONAcojSECaZa88reEkEuBi9SB6w1bA=w200"
                 alt="Logo SMK Dwija Praja"
-                className="w-9 h-9 object-contain"
+                className="w-7 h-7 md:w-9 md:h-9 object-contain"
               />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight">SPMB SMK DWIJA PRAJA</h1>
-              <p className="text-xs text-blue-200 tracking-widest">Sistem Penerimaan Murid Baru</p>
+              <h1 className="text-base sm:text-lg md:text-xl font-bold tracking-tight leading-tight">
+                SPMB SMK DWIJA PRAJA
+              </h1>
+              <p className="text-[10px] md:text-xs text-blue-200 tracking-wider md:tracking-widest leading-tight">
+                Sistem Penerimaan Murid Baru
+              </p>
             </div>
           </Link>
-          <nav className="flex flex-wrap items-center justify-center gap-3 md:gap-4 text-sm font-medium">
+
+          <nav className="flex items-center justify-center gap-1.5 sm:gap-2.5 md:gap-4 text-xs md:text-sm font-medium w-full md:w-auto">
             <Link
               to="/"
-              className="hover:text-blue-200 transition-colors duration-150 px-3 py-2 flex items-center h-10"
+              className="hover:text-blue-200 transition-colors duration-150 px-2.5 md:px-3 py-1.5 flex items-center justify-center h-8 md:h-10 whitespace-nowrap"
             >
               Beranda
             </Link>
             <Link
               to="/register"
-              className="bg-blue-600 px-5 py-2.5 rounded-full hover:bg-blue-500 transition-colors duration-150 shadow-md flex items-center h-10"
+              className="bg-blue-600 px-3.5 md:px-5 py-1.5 md:py-2.5 rounded-full hover:bg-blue-500 transition-colors duration-150 shadow-sm flex items-center justify-center h-8 md:h-10 whitespace-nowrap"
             >
               Daftar Sekarang
             </Link>
             <Link
               to="/wawancara"
-              className="bg-amber-500 text-slate-950 font-bold px-5 py-2.5 rounded-full hover:bg-amber-400 transition-colors duration-150 shadow-md flex items-center h-10"
+              className="bg-amber-500 text-slate-950 font-bold px-3.5 md:px-5 py-1.5 md:py-2.5 rounded-full hover:bg-amber-400 transition-colors duration-150 shadow-sm flex items-center justify-center h-8 md:h-10 whitespace-nowrap"
             >
               Wawancara
             </Link>
