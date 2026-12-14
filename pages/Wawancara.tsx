@@ -24,6 +24,9 @@ import { api } from '../services/api';
 import { StudentRegistration } from '../types';
 import { cetakBuktiWawancara } from '../utils/printTemplates';
 
+const BANTUAN_OPTIONS = ['Ya', 'Tidak'];
+const PETUGAS_WAW_LIST = [...PETUGAS_WAWANCARA_OPTIONS, 'Yang lain'];
+
 const Wawancara: React.FC = () => {
   const [step, setStep] = useState<number>(1);
   const [loading, setLoading] = useState(false);
@@ -94,10 +97,12 @@ const Wawancara: React.FC = () => {
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
-    setErrorMsg('');
+    if (errorMsg) setErrorMsg('');
 
     if (name === 'nomorPendaftaran') {
-      setSiswaPreview(null);
+      if (siswaPreview) setSiswaPreview(null);
+      setFormData((prev) => ({ ...prev, nomorPendaftaran: value }));
+      return;
     }
 
     if (name === 'nik') {
@@ -184,16 +189,13 @@ const Wawancara: React.FC = () => {
   const validateStep = (targetStep: number): boolean => {
     if (targetStep === 1) {
       if (!formData.nomorPendaftaran.trim()) {
-        setErrorMsg('NOMOR PENDAFTARAN wajib diisi (tulis angkanya saja).');
-        return false;
+        return setErrorMsg('NOMOR PENDAFTARAN wajib diisi (tulis angkanya saja).'), false;
       }
       if (formData.nik.trim().length !== 16) {
-        setErrorMsg('Nomor Induk Kependudukan (NIK) wajib berjumlah tepat 16 digit angka.');
-        return false;
+        return setErrorMsg('Nomor Induk Kependudukan (NIK) wajib berjumlah tepat 16 digit angka.'), false;
       }
       if (formData.nisn.trim() && formData.nisn.trim().length !== 10) {
-        setErrorMsg('NISN wajib berjumlah tepat 10 digit angka (atau kosongkan jika belum tahu).');
-        return false;
+        return setErrorMsg('NISN wajib berjumlah tepat 10 digit angka (atau kosongkan jika belum tahu).'), false;
       }
     }
     setErrorMsg('');
@@ -311,7 +313,7 @@ const Wawancara: React.FC = () => {
     return (
       <div className="py-16 bg-slate-50 min-h-screen flex items-center">
         <div className="container mx-auto px-4 max-w-xl">
-          <div className="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100 animate-scaleIn">
+          <div className="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100">
             <div className="bg-amber-500 p-10 text-center text-slate-950">
               <div className="w-20 h-20 bg-white/40 rounded-full flex items-center justify-center mx-auto mb-5">
                 <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -342,7 +344,7 @@ const Wawancara: React.FC = () => {
               <div className="grid grid-cols-1 gap-3">
                 <button
                   onClick={handleCetakBukti}
-                  className="w-full py-4 bg-blue-600 text-white rounded-2xl font-black hover:bg-blue-700 transition shadow-xl shadow-blue-600/30 flex items-center justify-center gap-3 active:scale-95"
+                  className="w-full py-4 bg-blue-600 text-white rounded-2xl font-black hover:bg-blue-700 shadow-xl shadow-blue-600/30 flex items-center justify-center gap-3"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -357,7 +359,7 @@ const Wawancara: React.FC = () => {
 
                 <Link
                   to="/"
-                  className="w-full py-3.5 text-slate-400 font-bold text-sm text-center hover:text-slate-600 transition"
+                  className="w-full py-3.5 text-slate-400 font-bold text-sm text-center hover:text-slate-600"
                 >
                   Kembali ke Beranda
                 </Link>
@@ -374,11 +376,11 @@ const Wawancara: React.FC = () => {
   return (
     <div className="py-8 md:py-12 bg-slate-50 min-h-screen relative">
       {loading && (
-        <div className="fixed inset-0 z-[100] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-[2.5rem] p-10 max-w-sm w-full text-center shadow-2xl animate-scaleIn">
+        <div className="fixed inset-0 z-[100] bg-slate-900/85 flex items-center justify-center p-4">
+          <div className="bg-white rounded-[2.5rem] p-10 max-w-sm w-full text-center shadow-2xl">
             <div className="w-20 h-20 border-4 border-amber-100 border-t-amber-500 rounded-full animate-spin mx-auto mb-6" />
             <h3 className="text-xl font-black text-slate-800 mb-2">Menyimpan Data</h3>
-            <p className="text-slate-500 text-sm font-medium animate-pulse">
+            <p className="text-slate-500 text-sm font-medium">
               Mengirim hasil tes wawancara ke database...
             </p>
           </div>
@@ -386,19 +388,16 @@ const Wawancara: React.FC = () => {
       )}
 
       <div className="container mx-auto px-4 max-w-3xl">
-        {/* Top Utility Bar */}
         <div className="flex items-center justify-between gap-3 mb-5">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-xs transition"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-xs"
           >
             <span>←</span> Beranda
           </Link>
         </div>
 
-        {/* Main Card */}
         <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
-          {/* Header & Smart Lookup */}
           <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 px-6 sm:px-10 py-8 sm:py-10 text-white border-b-4 border-amber-500">
             <div className="inline-block px-3 py-1 bg-amber-500 text-slate-950 rounded-lg text-xs font-black uppercase tracking-widest mb-3">
               Tahap Seleksi
@@ -409,9 +408,12 @@ const Wawancara: React.FC = () => {
               <span className="text-red-400 font-bold">*</span> menunjukkan pertanyaan yang wajib diisi.
             </p>
 
-            {/* Box Verifikasi Nomor Pendaftaran di Header */}
-            <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
-              <label htmlFor="nomorPendaftaran" className="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">
+            {/* Tanpa backdrop-blur agar ringan di semua HP */}
+            <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700">
+              <label
+                htmlFor="nomorPendaftaran"
+                className="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2"
+              >
                 NOMOR PENDAFTARAN <span className="text-red-400">*</span>
               </label>
               <div className="flex flex-col sm:flex-row gap-2.5">
@@ -429,13 +431,13 @@ const Wawancara: React.FC = () => {
                   }}
                   placeholder="Tulis angkanya saja, contoh: 250"
                   required
-                  className="flex-1 px-4 py-3 rounded-xl bg-white text-slate-900 font-bold placeholder:font-normal placeholder:text-slate-400 focus:ring-4 focus:ring-amber-400/30 outline-none transition"
+                  className="flex-1 px-4 py-3 rounded-xl bg-white text-slate-900 font-bold placeholder:font-normal placeholder:text-slate-400 focus:ring-4 focus:ring-amber-400/30 outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleCekSiswa}
                   disabled={checkingSiswa}
-                  className="px-6 py-3 bg-amber-500 text-slate-950 rounded-xl font-black hover:bg-amber-400 transition shadow-md disabled:opacity-60 flex items-center justify-center gap-2 shrink-0"
+                  className="px-6 py-3 bg-amber-500 text-slate-950 rounded-xl font-black hover:bg-amber-400 shadow-md disabled:opacity-60 flex items-center justify-center gap-2 shrink-0"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -454,7 +456,7 @@ const Wawancara: React.FC = () => {
               </p>
 
               {siswaPreview?.status === 'found' && (
-                <div className="mt-4 p-4 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-white space-y-1 animate-fadeIn">
+                <div className="mt-4 p-4 rounded-2xl bg-emerald-950/90 border border-emerald-500/50 text-white space-y-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-black uppercase tracking-wider text-emerald-300">
                       ✓ Data Ditemukan ({siswaPreview.nomorPendaftaran})
@@ -477,15 +479,14 @@ const Wawancara: React.FC = () => {
               )}
 
               {siswaPreview?.status === 'not_found' && (
-                <div className="mt-3 p-3.5 rounded-xl bg-red-500/25 border border-red-400/40 text-red-100 text-xs font-semibold">
+                <div className="mt-3 p-3.5 rounded-xl bg-red-950/90 border border-red-500/50 text-red-100 text-xs font-semibold">
                   Nomor pendaftaran tersebut belum ditemukan di data pendaftaran online. Periksa kembali angkanya.
                 </div>
               )}
             </div>
           </div>
 
-          {/* Progress Stepper Bar (4 Tahap) */}
-          <div className="bg-slate-50/90 border-b border-slate-200/80 px-6 sm:px-10 py-5">
+          <div className="bg-slate-50 border-b border-slate-200/80 px-6 sm:px-10 py-5">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-extrabold uppercase tracking-wider text-amber-600">
                 Tahap {step} dari 4
@@ -494,7 +495,7 @@ const Wawancara: React.FC = () => {
             </div>
             <div className="w-full bg-slate-200/80 h-2 rounded-full overflow-hidden mb-4">
               <div
-                className="bg-gradient-to-r from-amber-500 to-emerald-500 h-full transition-all duration-300"
+                className="bg-amber-500 h-full transition-all duration-200"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -512,7 +513,7 @@ const Wawancara: React.FC = () => {
                     key={item.num}
                     type="button"
                     onClick={() => goToStep(item.num)}
-                    className={`py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold border transition truncate ${
+                    className={`py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold border truncate ${
                       active
                         ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-xs'
                         : passed
@@ -529,17 +530,14 @@ const Wawancara: React.FC = () => {
 
           <form onSubmit={handleSubmit} className="p-6 sm:p-8 md:p-11">
             {errorMsg && (
-              <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold flex items-start gap-3 animate-fadeIn">
+              <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold flex items-start gap-3">
                 <span className="text-red-500 font-black">!</span>
                 <span>{errorMsg}</span>
               </div>
             )}
 
-            {/* =================================================================
-                TAHAP 1: DATA KEPENDUDUKAN & DOMISILI SISWA
-            ================================================================= */}
             {step === 1 && (
-              <div className="space-y-6 animate-fadeIn">
+              <div className="space-y-6">
                 <SectionTitle number="01" title="DATA CALON SISWA BARU" />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -553,13 +551,8 @@ const Wawancara: React.FC = () => {
                       maxLength={16}
                       required
                     />
-                    <p
-                      className={`text-xs -mt-3 font-semibold ${
-                        formData.nik.length === 16 ? 'text-emerald-600' : 'text-slate-500'
-                      }`}
-                    >
-                      Terisi: {formData.nik.length}/16 digit angka{' '}
-                      {formData.nik.length === 16 && '✓'}
+                    <p className="text-xs text-slate-600 -mt-3 font-medium">
+                      Terisi: <strong>{formData.nik.length}/16</strong> digit angka
                     </p>
                   </div>
 
@@ -648,7 +641,7 @@ const Wawancara: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => goToStep(2)}
-                    className="w-full sm:w-auto px-8 py-3.5 bg-amber-500 text-slate-950 rounded-xl font-black hover:bg-amber-400 transition shadow-md flex items-center justify-center gap-2"
+                    className="w-full sm:w-auto px-8 py-3.5 bg-amber-500 text-slate-950 rounded-xl font-black hover:bg-amber-400 shadow-md flex items-center justify-center gap-2"
                   >
                     <span>Lanjut: Data Orang Tua &amp; Wali</span>
                     <span>→</span>
@@ -657,13 +650,9 @@ const Wawancara: React.FC = () => {
               </div>
             )}
 
-            {/* =================================================================
-                TAHAP 2: DATA AYAH, IBU, PEMBIAYAAN & WALI
-            ================================================================= */}
             {step === 2 && (
-              <div className="space-y-8 animate-fadeIn">
-                {/* Data Ayah */}
-                <section className="p-5 sm:p-6 rounded-2xl border border-sky-200/80 bg-sky-50/40">
+              <div className="space-y-8">
+                <section className="p-5 sm:p-6 rounded-2xl border border-sky-200 bg-sky-50/50">
                   <SectionTitle number="02" title="Data Ayah Kandung" />
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <FormSelect
@@ -705,8 +694,7 @@ const Wawancara: React.FC = () => {
                   </div>
                 </section>
 
-                {/* Data Ibu */}
-                <section className="p-5 sm:p-6 rounded-2xl border border-pink-200/80 bg-pink-50/40">
+                <section className="p-5 sm:p-6 rounded-2xl border border-pink-200 bg-pink-50/50">
                   <SectionTitle number="03" title="Data Ibu Kandung" />
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <FormSelect
@@ -748,8 +736,7 @@ const Wawancara: React.FC = () => {
                   </div>
                 </section>
 
-                {/* Sumber Pembiayaan & Wali */}
-                <section className="p-5 sm:p-6 rounded-2xl border border-slate-200 bg-slate-50/70">
+                <section className="p-5 sm:p-6 rounded-2xl border border-slate-200 bg-slate-50">
                   <SectionTitle number="04" title="Sumber Pembiayaan & Data Wali" />
                   <div className="mb-4">
                     <FormSelect
@@ -810,14 +797,14 @@ const Wawancara: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => goToStep(1)}
-                    className="w-full sm:w-auto px-6 py-3.5 bg-slate-100 text-slate-700 rounded-xl font-bold hover:bg-slate-200 transition"
+                    className="w-full sm:w-auto px-6 py-3.5 bg-slate-100 text-slate-700 rounded-xl font-bold hover:bg-slate-200"
                   >
                     ← Kembali
                   </button>
                   <button
                     type="button"
                     onClick={() => goToStep(3)}
-                    className="w-full sm:w-auto px-8 py-3.5 bg-amber-500 text-slate-950 rounded-xl font-black hover:bg-amber-400 transition shadow-md flex items-center justify-center gap-2"
+                    className="w-full sm:w-auto px-8 py-3.5 bg-amber-500 text-slate-950 rounded-xl font-black hover:bg-amber-400 shadow-md flex items-center justify-center gap-2"
                   >
                     <span>Lanjut: Bantuan &amp; Ekstrakurikuler</span>
                     <span>→</span>
@@ -826,11 +813,8 @@ const Wawancara: React.FC = () => {
               </div>
             )}
 
-            {/* =================================================================
-                TAHAP 3: BANTUAN PEMERINTAH & MINAT EKSTRAKURIKULER
-            ================================================================= */}
             {step === 3 && (
-              <div className="space-y-8 animate-fadeIn">
+              <div className="space-y-8">
                 <section>
                   <SectionTitle number="05" title="Program Bantuan Pemerintah" />
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -839,21 +823,21 @@ const Wawancara: React.FC = () => {
                       name="penerimaKKS"
                       value={formData.penerimaKKS}
                       onChange={handleChange}
-                      options={['Ya', 'Tidak']}
+                      options={BANTUAN_OPTIONS}
                     />
                     <FormSelect
                       label="Penerima KPS/PKH (Kartu Perlindungan Sosial/Program Keluarga Harapan)"
                       name="penerimaKPS"
                       value={formData.penerimaKPS}
                       onChange={handleChange}
-                      options={['Ya', 'Tidak']}
+                      options={BANTUAN_OPTIONS}
                     />
                     <FormSelect
                       label="Penerima KIP (Kartu Indonesia Pintar)"
                       name="penerimaKIP"
                       value={formData.penerimaKIP}
                       onChange={handleChange}
-                      options={['Ya', 'Tidak']}
+                      options={BANTUAN_OPTIONS}
                     />
                   </div>
                   <div className="mt-4">
@@ -883,9 +867,9 @@ const Wawancara: React.FC = () => {
                       return (
                         <label
                           key={item}
-                          className={`flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition ${
+                          className={`flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer ${
                             checked
-                              ? 'bg-blue-50/80 border-blue-600 text-blue-950 font-bold shadow-xs'
+                              ? 'bg-blue-50 border-blue-600 text-blue-950 font-bold'
                               : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                           }`}
                         >
@@ -893,7 +877,7 @@ const Wawancara: React.FC = () => {
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleEkskul(item)}
-                            className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
+                            className="w-4 h-4 text-blue-600 rounded border-slate-300"
                           />
                           <span className="text-sm">{item}</span>
                         </label>
@@ -906,14 +890,14 @@ const Wawancara: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => goToStep(2)}
-                    className="w-full sm:w-auto px-6 py-3.5 bg-slate-100 text-slate-700 rounded-xl font-bold hover:bg-slate-200 transition"
+                    className="w-full sm:w-auto px-6 py-3.5 bg-slate-100 text-slate-700 rounded-xl font-bold hover:bg-slate-200"
                   >
                     ← Kembali
                   </button>
                   <button
                     type="button"
                     onClick={() => goToStep(4)}
-                    className="w-full sm:w-auto px-8 py-3.5 bg-amber-500 text-slate-950 rounded-xl font-black hover:bg-amber-400 transition shadow-md flex items-center justify-center gap-2"
+                    className="w-full sm:w-auto px-8 py-3.5 bg-amber-500 text-slate-950 rounded-xl font-black hover:bg-amber-400 shadow-md flex items-center justify-center gap-2"
                   >
                     <span>Lanjut: Data Fisik &amp; Petugas</span>
                     <span>→</span>
@@ -922,11 +906,8 @@ const Wawancara: React.FC = () => {
               </div>
             )}
 
-            {/* =================================================================
-                TAHAP 4: DATA PERIODIK, MOTIVASI, PEMERIKSAAN & PETUGAS
-            ================================================================= */}
             {step === 4 && (
-              <div className="space-y-8 animate-fadeIn">
+              <div className="space-y-8">
                 <section>
                   <SectionTitle number="07" title="Data Periodik, Motivasi & Pemeriksaan" />
 
@@ -995,7 +976,7 @@ const Wawancara: React.FC = () => {
                       label="Petugas Wawancara"
                       name="petugasWawancara"
                       value={formData.petugasWawancara}
-                      options={[...PETUGAS_WAWANCARA_OPTIONS, 'Yang lain']}
+                      options={PETUGAS_WAW_LIST}
                       onChange={(e) => {
                         if (e.target.value === 'Yang lain') {
                           setPetugasLain(true);
@@ -1023,13 +1004,13 @@ const Wawancara: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => goToStep(3)}
-                    className="w-full sm:w-auto px-6 py-4 bg-slate-100 text-slate-700 rounded-xl font-bold hover:bg-slate-200 transition"
+                    className="w-full sm:w-auto px-6 py-4 bg-slate-100 text-slate-700 rounded-xl font-bold hover:bg-slate-200"
                   >
                     ← Kembali
                   </button>
                   <button
                     type="submit"
-                    className="w-full sm:w-auto px-10 py-4 bg-amber-500 text-slate-950 rounded-xl font-black hover:bg-amber-400 transition shadow-lg shadow-amber-500/25 flex items-center justify-center gap-3"
+                    className="w-full sm:w-auto px-10 py-4 bg-amber-500 text-slate-950 rounded-xl font-black hover:bg-amber-400 shadow-lg shadow-amber-500/25 flex items-center justify-center gap-3"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
@@ -1051,13 +1032,13 @@ const Wawancara: React.FC = () => {
   );
 };
 
-const SectionTitle: React.FC<{ number: string; title: string }> = ({ number, title }) => (
+const SectionTitle: React.FC<{ number: string; title: string }> = React.memo(({ number, title }) => (
   <h3 className="text-lg font-bold text-slate-800 mb-5 flex items-center border-b border-slate-100 pb-3">
     <span className="w-8 h-8 bg-amber-100 text-amber-800 rounded-lg flex items-center justify-center mr-3 text-sm font-bold shrink-0">
       {number}
     </span>
     {title}
   </h3>
-);
+));
 
 export default Wawancara;
