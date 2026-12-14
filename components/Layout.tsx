@@ -17,7 +17,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <header className="sticky top-0 z-50 bg-blue-900 text-white shadow-md">
+      <header className="sticky top-0 z-50 bg-blue-900 text-white shadow-md transform-gpu">
         <div className="container mx-auto px-4 py-6 flex flex-col md:flex-row justify-between items-center">
           <Link to="/" className="flex items-center space-x-3 mb-4 md:mb-0">
             <div className="bg-white p-1 rounded-xl shadow-sm flex items-center justify-center">
@@ -33,18 +33,21 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             </div>
           </Link>
           <nav className="flex flex-wrap items-center justify-center gap-3 md:gap-4 text-sm font-medium">
-            <Link to="/" className="hover:text-blue-200 transition px-3 py-2 flex items-center h-10">
+            <Link
+              to="/"
+              className="hover:text-blue-200 transition-colors duration-150 px-3 py-2 flex items-center h-10"
+            >
               Beranda
             </Link>
             <Link
               to="/register"
-              className="bg-blue-600 px-5 py-2.5 rounded-full hover:bg-blue-500 transition shadow-md flex items-center h-10"
+              className="bg-blue-600 px-5 py-2.5 rounded-full hover:bg-blue-500 transition-colors duration-150 shadow-md flex items-center h-10"
             >
               Daftar Sekarang
             </Link>
             <Link
               to="/wawancara"
-              className="bg-amber-500 text-slate-950 font-bold px-5 py-2.5 rounded-full hover:bg-amber-400 transition shadow-md flex items-center h-10"
+              className="bg-amber-500 text-slate-950 font-bold px-5 py-2.5 rounded-full hover:bg-amber-400 transition-colors duration-150 shadow-md flex items-center h-10"
             >
               Wawancara
             </Link>
@@ -54,7 +57,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
       <main className="flex-grow">{children}</main>
 
-      <footer className="bg-slate-950 text-slate-300 pt-16 pb-10 border-t border-slate-800">
+      <footer className="bg-slate-950 text-slate-300 pt-16 pb-10 border-t border-slate-800 transform-gpu [contain:paint]">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-slate-800">
             {/* Kolom 1: Profil Sekolah */}
@@ -75,7 +78,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               <ul className="text-sm text-slate-400 space-y-2.5">
                 <li className="flex items-start gap-2.5">
                   <svg
-                    className="w-4 h-4 mt-0.5 text-blue-400 shrink-0"
+                    className="w-4 h-4 mt-0.5 text-blue-400 shrink-0 pointer-events-none"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -97,7 +100,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                 </li>
                 <li className="flex items-center gap-2.5">
                   <svg
-                    className="w-4 h-4 text-emerald-400 shrink-0"
+                    className="w-4 h-4 text-emerald-400 shrink-0 pointer-events-none"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -113,14 +116,14 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                     href="https://wa.me/6285641333370"
                     target="_blank"
                     rel="noreferrer"
-                    className="hover:text-emerald-400 transition"
+                    className="hover:text-emerald-400 transition-colors duration-150"
                   >
                     085641333370 (WhatsApp Panitia)
                   </a>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <svg
-                    className="w-4 h-4 text-blue-400 shrink-0"
+                    className="w-4 h-4 text-blue-400 shrink-0 pointer-events-none"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -134,7 +137,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                   </svg>
                   <a
                     href="mailto:ppdbsmkdwijapraja@gmail.com"
-                    className="hover:text-white transition"
+                    className="hover:text-white transition-colors duration-150"
                   >
                     ppdbsmkdwijapraja@gmail.com
                   </a>
@@ -152,37 +155,45 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               </h4>
               <ul className="space-y-2 text-sm text-slate-400">
                 <li>
-                  <Link to="/register" className="hover:text-blue-400 transition">
+                  <Link
+                    to="/register"
+                    className="hover:text-blue-400 transition-colors duration-150"
+                  >
                     Formulir Pendaftaran Online
                   </Link>
                 </li>
                 <li>
-                  <Link to="/wawancara" className="hover:text-amber-400 transition">
+                  <Link
+                    to="/wawancara"
+                    className="hover:text-amber-400 transition-colors duration-150"
+                  >
                     Formulir Tes Wawancara
                   </Link>
                 </li>
                 <li>
-                  <Link to="/cek-status" className="hover:text-emerald-400 transition">
-                    Cek Status &amp; Unduh Bukti PDF
-                  </Link>
-                </li>
-                <li>
                   <Link
-                    to="/admin/login"
-                    className="text-slate-600 hover:text-slate-300 transition"
+                    to="/cek-status"
+                    className="hover:text-emerald-400 transition-colors duration-150"
                   >
-                    Portal Panitia SPMB
+                    Cek Status &amp; Unduh Bukti PDF
                   </Link>
                 </li>
               </ul>
             </div>
           </div>
 
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+          <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
             <p>
-              &copy; {new Date().getFullYear()} Panitia SPMB SMK Dwija Praja Kota Pekalongan. Hak Cipta Dilindungi.
+              &copy; {new Date().getFullYear()} Panitia SPMB SMK Dwija Praja Kota Pekalongan. Hak Cipta Dilindungi. • Tahun Ajaran {academicYear}
             </p>
-            <p>Tahun Ajaran {academicYear}</p>
+            <div className="group">
+              <Link
+                to="/admin/login"
+                className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-blue-400 font-bold px-4 py-2 transition-opacity duration-200 rounded block"
+              >
+                Admin Panel
+              </Link>
+            </div>
           </div>
         </div>
       </footer>
