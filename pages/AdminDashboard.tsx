@@ -36,6 +36,7 @@ const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'pendaftaran' | 'wawancara'>('pendaftaran');
   const [loading, setLoading] = useState(true);
+  const [errorBanner, setErrorBanner] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [filterJurusan, setFilterJurusan] = useState('SEMUA');
 
@@ -44,6 +45,7 @@ const AdminDashboard: React.FC = () => {
 
   const loadAllData = async () => {
     setLoading(true);
+    setErrorBanner('');
     try {
       const apiAny = api as Record<string, any>;
       const [resReg, resWaw] = await Promise.all([
@@ -62,7 +64,7 @@ const AdminDashboard: React.FC = () => {
         setWawancaraList(resWaw.list.slice().reverse());
       }
     } catch {
-      alert('Gagal memuat data dari server Google Sheets.');
+      setErrorBanner('Gagal memuat data dari server Google Sheets. Silakan klik Muat Ulang Data.');
     } finally {
       setLoading(false);
     }
@@ -215,7 +217,7 @@ const AdminDashboard: React.FC = () => {
             </h1>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link
               to="/"
               className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold transition"
@@ -242,8 +244,21 @@ const AdminDashboard: React.FC = () => {
       </header>
 
       <main className="container mx-auto px-4 py-8 space-y-6">
+        {errorBanner && (
+          <div className="p-4 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-between gap-4 text-xs font-bold text-red-700">
+            <span>{errorBanner}</span>
+            <button
+              type="button"
+              onClick={() => setErrorBanner('')}
+              className="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 shrink-0"
+            >
+              Tutup
+            </button>
+          </div>
+        )}
+
         {/* Kartu Statistik */}
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
           <StatCard label="Total Pendaftar" value={stats.total} accent="bg-blue-600 text-white" />
           <StatCard label="Sudah Wawancara" value={stats.sudahWawancara} accent="bg-emerald-600 text-white" />
           <StatCard label="Peminat DKV" value={stats.dkv} accent="bg-white text-slate-900" />
@@ -326,7 +341,7 @@ const AdminDashboard: React.FC = () => {
                     <th className="py-3.5 px-4">No. Daftar</th>
                     <th className="py-3.5 px-4">Nama Lengkap</th>
                     <th className="py-3.5 px-4">Asal SMP/MTs</th>
-                    <th className="py-3.5 px-4">Pilihan 1 & 2</th>
+                    <th className="py-3.5 px-4">Pilihan 1 &amp; 2</th>
                     <th className="py-3.5 px-4">No. HP Siswa</th>
                     <th className="py-3.5 px-4">Status Wawancara</th>
                     <th className="py-3.5 px-4 text-center">File PDF Autocrat</th>
@@ -346,6 +361,8 @@ const AdminDashboard: React.FC = () => {
                       const hasPdfWaw = Boolean(
                         matchedWaw?.pdfWawancaraUrl && matchedWaw.pdfWawancaraUrl.startsWith('http')
                       );
+                      const rawHp = (row.teleponSiswa || '').toString().replace(/^'/, '').trim();
+                      const waNumber = rawHp.replace(/^0/, '62').replace(/\D/g, '');
 
                       return (
                         <tr key={row.id} className="hover:bg-slate-50/90 transition">
@@ -363,8 +380,20 @@ const AdminDashboard: React.FC = () => {
                             <div className="font-bold text-slate-800">{row.pilihanJurusan1 || '-'}</div>
                             <div className="text-[11px] text-slate-500">2: {row.pilihanJurusan2 || '-'}</div>
                           </td>
-                          <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
-                            {(row.teleponSiswa || '-').toString().replace(/^'/, '')}
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            {waNumber ? (
+                              <a
+                                href={`https://wa.me/${waNumber}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 font-bold underline decoration-emerald-300"
+                                title="Chat WhatsApp Siswa"
+                              >
+                                {rawHp}
+                              </a>
+                            ) : (
+                              <span className="text-slate-400">-</span>
+                            )}
                           </td>
                           <td className="py-3.5 px-4 whitespace-nowrap">
                             {matchedWaw ? (
