@@ -11,7 +11,7 @@ import {
 } from '../constants';
 import { api } from '../services/api';
 
-const DRAFT_KEY = 'spmb_dwijapraja_register_draft_v2';
+const DRAFT_KEY = 'spmb_dwijapraja_register_draft_v3';
 const JENIS_KELAMIN_OPTIONS = ['Laki-laki', 'Perempuan'];
 const PETUGAS_REGISTER_LIST = ['-- Tidak Didampingi Petugas --', ...PETUGAS_OPTIONS, 'Yang lain'];
 
@@ -41,6 +41,7 @@ interface RegisterFormValues {
   petugasLainnya: string;
 }
 
+// 20 kolom wajib (Email & Petugas opsional; Petugas Lainnya wajib jika pilih "Yang lain")
 const REQUIRED_REGISTER_FIELDS: (keyof RegisterFormValues)[] = [
   'nama',
   'jenisKelamin',
@@ -64,10 +65,7 @@ const REQUIRED_REGISTER_FIELDS: (keyof RegisterFormValues)[] = [
   'teleponOrtuWali',
 ];
 
-const calculateRegisterProgress = (
-  values: RegisterFormValues,
-  isPetugasLain: boolean
-): number => {
+const getRegisterStats = (values: RegisterFormValues, isPetugasLain: boolean) => {
   const fields = isPetugasLain
     ? [...REQUIRED_REGISTER_FIELDS, 'petugasLainnya' as keyof RegisterFormValues]
     : REQUIRED_REGISTER_FIELDS;
@@ -78,7 +76,12 @@ const calculateRegisterProgress = (
       filled++;
     }
   }
-  return Math.round((filled / fields.length) * 100);
+  const total = fields.length;
+  return {
+    filled,
+    total,
+    percent: Math.round((filled / total) * 100),
+  };
 };
 
 const createInitialForm = (): RegisterFormValues => ({
@@ -93,11 +96,11 @@ const createInitialForm = (): RegisterFormValues => ({
   rW: '',
   kecamatan: '',
   kabupatenKota: '',
-  provinsi: 'Jawa Tengah',
+  provinsi: '',
   teleponSiswa: '',
   email: '',
   asalSekolah: '',
-  tahunLulus: String(TAHUN_1),
+  tahunLulus: '',
   pilihanJurusan1: '',
   pilihanJurusan2: '',
   sumberInformasi: '',
@@ -229,9 +232,7 @@ const Register: React.FC = () => {
   const [draftSaved, setDraftSaved] = useState(false);
   const [jenisKelamin, setJenisKelamin] = useState('');
   const [jurusan1, setJurusan1] = useState('');
-  const [progressPercent, setProgressPercent] = useState<number>(() =>
-    calculateRegisterProgress(createInitialForm(), false)
-  );
+  const [stats, setStats] = useState(() => getRegisterStats(createInitialForm(), false));
 
   const [popup, setPopup] = useState<PopupState>({
     open: false,
@@ -244,9 +245,8 @@ const Register: React.FC = () => {
 
   const syncProgress = useCallback(
     (overridePetugasLain?: boolean) => {
-      const isLain =
-        overridePetugasLain !== undefined ? overridePetugasLain : petugasLain;
-      setProgressPercent(calculateRegisterProgress(formRef.current, isLain));
+      const isLain = overridePetugasLain !== undefined ? overridePetugasLain : petugasLain;
+      setStats(getRegisterStats(formRef.current, isLain));
     },
     [petugasLain]
   );
@@ -262,7 +262,7 @@ const Register: React.FC = () => {
         setJurusan1(formRef.current.pilihanJurusan1 || '');
         setPetugasLain(isLain);
         setDraftSaved(true);
-        setProgressPercent(calculateRegisterProgress(formRef.current, isLain));
+        setStats(getRegisterStats(formRef.current, isLain));
         setFormKey((k) => k + 1);
       }
     } catch {
@@ -417,7 +417,7 @@ const Register: React.FC = () => {
         setJurusan1('');
         setPetugasLain(false);
         setDraftSaved(false);
-        setProgressPercent(calculateRegisterProgress(fresh, false));
+        setStats(getRegisterStats(fresh, false));
         setStep(1);
         setFormKey((k) => k + 1);
         setPopup((p) => ({ ...p, open: false }));
@@ -564,15 +564,15 @@ const Register: React.FC = () => {
                 Langkah {step} dari 3
               </span>
               <span className="text-xs font-bold text-slate-600">
-                {progressPercent}% Data Wajib Terisi
+                {stats.percent}% ({stats.filled}/{stats.total} isian wajib)
               </span>
             </div>
             <div className="w-full bg-slate-200/80 h-2 rounded-full overflow-hidden mb-4">
               <div
                 className={`h-full transition-all duration-200 ${
-                  progressPercent === 100 ? 'bg-emerald-500' : 'bg-blue-600'
+                  stats.percent === 100 ? 'bg-emerald-500' : 'bg-blue-600'
                 }`}
-                style={{ width: `${progressPercent}%` }}
+                style={{ width: `${stats.percent}%` }}
               />
             </div>
             <div className="grid grid-cols-3 gap-2">
@@ -734,6 +734,7 @@ const Register: React.FC = () => {
                     name="desa"
                     formRef={formRef}
                     onFieldPresenceChange={syncProgress}
+                    placeholder="Contoh: Medono"
                     required
                   />
                   <div className="grid grid-cols-2 gap-4">
@@ -762,6 +763,7 @@ const Register: React.FC = () => {
                     name="kecamatan"
                     formRef={formRef}
                     onFieldPresenceChange={syncProgress}
+                    placeholder="Contoh: Pekalongan Barat"
                     required
                   />
                   <div>
@@ -770,6 +772,7 @@ const Register: React.FC = () => {
                       name="kabupatenKota"
                       formRef={formRef}
                       onFieldPresenceChange={syncProgress}
+                      placeholder="Contoh: Kota Pekalongan"
                       required
                     />
                     <p className="text-xs text-slate-500 -mt-3">
@@ -783,6 +786,7 @@ const Register: React.FC = () => {
                   name="provinsi"
                   formRef={formRef}
                   onFieldPresenceChange={syncProgress}
+                  placeholder="Contoh: Jawa Tengah"
                   required
                 />
 
@@ -827,6 +831,7 @@ const Register: React.FC = () => {
                     type="number"
                     formRef={formRef}
                     onFieldPresenceChange={syncProgress}
+                    placeholder={`Contoh: ${TAHUN_1}`}
                     required
                   />
                 </div>
