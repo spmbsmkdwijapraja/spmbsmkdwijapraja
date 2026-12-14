@@ -375,69 +375,6 @@ const Home: React.FC = () => {
           </div>
         </div>
       </section>
-
-      {/* Footer Institusional */}
-      <footer className="bg-slate-950 text-slate-300 pt-16 pb-10 border-t border-slate-800">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-slate-800">
-            <div className="space-y-3">
-              <h4 className="text-lg font-black text-white tracking-wide">
-                SMK DWIJA PRAJA KOTA PEKALONGAN
-              </h4>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Sekolah Mitra Pemerintah Provinsi Jawa Tengah. Mewujudkan generasi terampil, berkarakter, dan siap bersaing di dunia usaha maupun dunia industri.
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <h5 className="text-sm font-black uppercase tracking-wider text-white">
-                Sekretariat SPMB
-              </h5>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Jl. Sriwijaya No. 9, Kota Pekalongan, Jawa Tengah
-              </p>
-              <p className="text-sm text-slate-400">
-                Layanan Pendaftaran Langsung: Senin – Sabtu, 07.30 – 14.00 WIB
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <h5 className="text-sm font-black uppercase tracking-wider text-white">
-                Tautan Cepat
-              </h5>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <Link to="/register" className="hover:text-blue-400 transition">
-                    Formulir Pendaftaran Online
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/wawancara" className="hover:text-amber-400 transition">
-                    Formulir Tes Wawancara
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/cek-status" className="hover:text-emerald-400 transition">
-                    Cek Status &amp; Unduh Bukti PDF
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/admin" className="text-slate-500 hover:text-slate-300 transition">
-                    Portal Panitia SPMB
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <p>
-              © {new Date().getFullYear()} Panitia SPMB SMK Dwija Praja Kota Pekalongan. Hak Cipta Dilindungi.
-            </p>
-            <p>Tahun Ajaran {academicYear}</p>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 };
