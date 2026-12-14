@@ -62,4 +62,58 @@ export const api = {
     }
     return result.list || [];
   },
+
+  async getAfirmasiList() {
+    const response = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'list_afirmasi' }),
+    });
+    const result = await response.json();
+    if (!result.success) {
+      throw new Error(result.error || 'Gagal mengambil data AFIRMASI');
+    }
+    return result.list || [];
+  },
+
+  async getDuList() {
+    const response = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'list_du' }),
+    });
+    const result = await response.json();
+    if (!result.success) {
+      throw new Error(result.error || 'Gagal mengambil data DU');
+    }
+    return result.list || [];
+  },
+
+  async getMundurList() {
+    const response = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'list_mundur' }),
+    });
+    const result = await response.json();
+    if (!result.success) {
+      throw new Error(result.error || 'Gagal mengambil data MUNDUR');
+    }
+    return result.list || [];
+  },
+
+  async addToStatusSheet(
+    targetSheet: 'AFIRMASI' | 'DU' | 'MUNDUR',
+    nomorPendaftaran: string
+  ) {
+    const response = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'add_status_sheet',
+        payload: { targetSheet, nomorPendaftaran },
+      }),
+    });
+    return await response.json();
+  },
 };
