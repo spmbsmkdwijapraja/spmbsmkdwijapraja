@@ -8,17 +8,19 @@ const CekStatus: React.FC = () => {
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const fetchStatus = async (searchValue: string) => {
     const clean = searchValue.trim();
     if (!clean) return;
 
     setLoading(true);
+    setErrorMsg('');
     try {
       const res = await api.lookupSiswa(clean);
       setResult(res);
     } catch {
-      alert('Terjadi kesalahan koneksi ke server.');
+      setErrorMsg('Terjadi kesalahan koneksi ke server. Silakan periksa internet Anda.');
     } finally {
       setLoading(false);
     }
@@ -70,15 +72,24 @@ const CekStatus: React.FC = () => {
     result?.pdfWawancaraUrl || result?.wawancara?.pdfWawancaraUrl || '';
 
   return (
-    <div className="py-14 bg-slate-50 min-h-screen">
+    <div className="py-8 md:py-12 bg-slate-50 min-h-screen">
       <div className="container mx-auto px-4 max-w-2xl">
+        <div className="mb-5">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-xs transition"
+          >
+            <span>←</span> Beranda
+          </Link>
+        </div>
+
         <div className="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
-          <div className="bg-slate-900 px-8 py-10 text-white border-b-4 border-blue-500">
+          <div className="bg-slate-900 px-6 sm:px-8 py-8 sm:py-10 text-white border-b-4 border-blue-500">
             <div className="inline-block px-3 py-1 bg-blue-600 text-white rounded-lg text-xs font-black uppercase tracking-widest mb-3">
               Layanan Mandiri
             </div>
             <h2 className="text-2xl md:text-3xl font-black">
-              Cek Status & Unduh Bukti SPMB {TAHUN_AJARAN}
+              Cek Status &amp; Unduh Bukti SPMB {TAHUN_AJARAN}
             </h2>
             <p className="text-slate-300 mt-2 text-sm">
               Masukkan <strong>Nomor Pendaftaran</strong> (contoh: 250) atau{' '}
@@ -86,7 +97,7 @@ const CekStatus: React.FC = () => {
             </p>
           </div>
 
-          <div className="p-8 md:p-10 space-y-8">
+          <div className="p-6 sm:p-8 md:p-10 space-y-8">
             <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
               <input
                 type="text"
@@ -104,6 +115,12 @@ const CekStatus: React.FC = () => {
                 {loading ? 'Mencari...' : 'Cek Data'}
               </button>
             </form>
+
+            {errorMsg && (
+              <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-xs font-bold text-red-700 text-center">
+                {errorMsg}
+              </div>
+            )}
 
             {result && !result.found && (
               <div className="p-6 rounded-2xl bg-red-50 border border-red-200 text-center space-y-3">
@@ -130,7 +147,7 @@ const CekStatus: React.FC = () => {
                       Tahap 1: Pendaftaran Online
                     </div>
                     <div className="text-sm font-extrabold text-emerald-950 mt-1">
-                      Terverifikasi & Tersimpan
+                      Terverifikasi &amp; Tersimpan
                     </div>
                   </div>
                   <div
@@ -159,39 +176,39 @@ const CekStatus: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 space-y-3 text-sm">
-                  <div className="flex justify-between border-b border-slate-200 pb-2">
-                    <span className="text-slate-500">Nomor Pendaftaran</span>
-                    <span className="font-black text-blue-600">
+                <div className="bg-slate-50 rounded-2xl p-5 sm:p-6 border border-slate-200 space-y-3 text-sm">
+                  <div className="flex justify-between gap-4 border-b border-slate-200 pb-2.5">
+                    <span className="text-slate-500 shrink-0">Nomor Pendaftaran</span>
+                    <span className="font-black text-blue-600 text-right">
                       {result.student.nomorPendaftaran}
                     </span>
                   </div>
-                  <div className="flex justify-between border-b border-slate-200 pb-2">
-                    <span className="text-slate-500">Nama Lengkap</span>
+                  <div className="flex justify-between gap-4 border-b border-slate-200 pb-2.5">
+                    <span className="text-slate-500 shrink-0">Nama Lengkap</span>
                     <span className="font-bold text-slate-900 text-right">
                       {result.student.nama}
                     </span>
                   </div>
-                  <div className="flex justify-between border-b border-slate-200 pb-2">
-                    <span className="text-slate-500">Asal Sekolah</span>
+                  <div className="flex justify-between gap-4 border-b border-slate-200 pb-2.5">
+                    <span className="text-slate-500 shrink-0">Asal Sekolah</span>
                     <span className="font-semibold text-slate-800 text-right">
                       {result.student.asalSekolah || '-'}
                     </span>
                   </div>
-                  <div className="flex justify-between border-b border-slate-200 pb-2">
-                    <span className="text-slate-500">Pilihan Jurusan 1</span>
+                  <div className="flex justify-between gap-4 border-b border-slate-200 pb-2.5">
+                    <span className="text-slate-500 shrink-0">Pilihan Jurusan 1</span>
                     <span className="font-bold text-slate-900 text-right">
                       {result.student.pilihanJurusan1 || '-'}
                     </span>
                   </div>
-                  <div className="flex justify-between border-b border-slate-200 pb-2">
-                    <span className="text-slate-500">Pilihan Jurusan 2</span>
+                  <div className="flex justify-between gap-4 border-b border-slate-200 pb-2.5">
+                    <span className="text-slate-500 shrink-0">Pilihan Jurusan 2</span>
                     <span className="font-semibold text-slate-800 text-right">
                       {result.student.pilihanJurusan2 || '-'}
                     </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Jadwal Seleksi</span>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-slate-500 shrink-0">Jadwal Seleksi</span>
                     <span className="font-bold text-amber-700 text-right">
                       {result.student.jadwalSeleksi || '-'}
                     </span>
@@ -220,8 +237,8 @@ const CekStatus: React.FC = () => {
                       </button>
                     )}
 
-                    {result.sudahWawancara && (
-                      pdfWawancaraUrl ? (
+                    {result.sudahWawancara &&
+                      (pdfWawancaraUrl ? (
                         <a
                           href={pdfWawancaraUrl}
                           target="_blank"
@@ -238,8 +255,7 @@ const CekStatus: React.FC = () => {
                         >
                           PDF Wawancara Diproses — Klik Cek Ulang
                         </button>
-                      )
-                    )}
+                      ))}
                   </div>
 
                   <a
@@ -253,7 +269,7 @@ const CekStatus: React.FC = () => {
                     rel="noreferrer"
                     className="block w-full py-3.5 px-5 bg-emerald-600 text-white rounded-xl font-bold text-sm text-center hover:bg-emerald-700 transition shadow-md"
                   >
-                    Kirim Ringkasan & Link PDF ke WhatsApp
+                    Kirim Ringkasan &amp; Link PDF ke WhatsApp
                   </a>
 
                   {!result.sudahWawancara && (
