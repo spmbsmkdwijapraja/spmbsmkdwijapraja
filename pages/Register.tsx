@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FormInput, FormSelect } from '../components/FormComponents';
 import {
@@ -12,6 +12,8 @@ import {
 import { api } from '../services/api';
 
 const DRAFT_KEY = 'spmb_dwijapraja_register_draft_v1';
+const JENIS_KELAMIN_OPTIONS = ['Laki-laki', 'Perempuan'];
+const PETUGAS_REGISTER_LIST = ['-- Tidak Didampingi Petugas --', ...PETUGAS_OPTIONS, 'Yang lain'];
 
 const INITIAL_FORM = {
   nama: '',
@@ -48,6 +50,7 @@ const Register: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState('');
   const [draftSaved, setDraftSaved] = useState(false);
   const [formData, setFormData] = useState(INITIAL_FORM);
+  const isFirstRender = useRef(true);
 
   useEffect(() => {
     try {
@@ -61,24 +64,32 @@ const Register: React.FC = () => {
         setDraftSaved(true);
       }
     } catch {
-      // Abaikan jika localStorage tidak tersedia
+      // Abaikan jika storage tidak tersedia
     }
   }, []);
 
-  const saveDraft = (updated: typeof INITIAL_FORM) => {
-    try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(updated));
-      setDraftSaved(true);
-    } catch {
-      // Abaikan error quota
+  // Simpan draft hanya setelah user berhenti mengetik 700ms (anti-lag)
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
     }
-  };
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(formData));
+        setDraftSaved(true);
+      } catch {
+        // Abaikan error quota
+      }
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [formData]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
-    setErrorMsg('');
+    if (errorMsg) setErrorMsg('');
 
     let formattedValue = value;
     if (name === 'nama' || name === 'petugasLainnya') {
@@ -87,113 +98,46 @@ const Register: React.FC = () => {
       formattedValue = value.replace(/\D/g, '').slice(0, 15);
     }
 
-    setFormData((prev) => {
-      const updated = { ...prev, [name]: formattedValue };
-      saveDraft(updated);
-      return updated;
-    });
+    setFormData((prev) => ({ ...prev, [name]: formattedValue }));
   };
 
   const setDirectField = (name: keyof typeof INITIAL_FORM, value: string) => {
-    setErrorMsg('');
-    setFormData((prev) => {
-      const updated = { ...prev, [name]: value };
-      saveDraft(updated);
-      return updated;
-    });
+    if (errorMsg) setErrorMsg('');
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const validateStep = (targetStep: number): boolean => {
     if (targetStep === 1) {
-      if (!formData.nama.trim()) {
-        setErrorMsg('Nama Lengkap wajib diisi.');
-        return false;
-      }
-      if (!formData.jenisKelamin) {
-        setErrorMsg('Jenis Kelamin wajib dipilih.');
-        return false;
-      }
-      if (!formData.agama) {
-        setErrorMsg('Agama wajib dipilih.');
-        return false;
-      }
-      if (!formData.tempatLahir.trim()) {
-        setErrorMsg('Tempat Lahir wajib diisi.');
-        return false;
-      }
-      if (!formData.tanggalLahir.trim()) {
-        setErrorMsg('Tanggal Lahir wajib diisi.');
-        return false;
-      }
+      if (!formData.nama.trim()) return setErrorMsg('Nama Lengkap wajib diisi.'), false;
+      if (!formData.jenisKelamin) return setErrorMsg('Jenis Kelamin wajib dipilih.'), false;
+      if (!formData.agama) return setErrorMsg('Agama wajib dipilih.'), false;
+      if (!formData.tempatLahir.trim()) return setErrorMsg('Tempat Lahir wajib diisi.'), false;
+      if (!formData.tanggalLahir.trim()) return setErrorMsg('Tanggal Lahir wajib diisi.'), false;
     }
 
     if (targetStep === 2) {
-      if (!formData.alamat.trim()) {
-        setErrorMsg('Alamat wajib diisi.');
-        return false;
-      }
-      if (!formData.desa.trim()) {
-        setErrorMsg('Desa/Kelurahan wajib diisi.');
-        return false;
-      }
-      if (!formData.rT.trim() || !formData.rW.trim()) {
-        setErrorMsg('RT dan RW wajib diisi.');
-        return false;
-      }
-      if (!formData.kecamatan.trim()) {
-        setErrorMsg('Kecamatan wajib diisi.');
-        return false;
-      }
-      if (!formData.kabupatenKota.trim()) {
-        setErrorMsg('Kabupaten/Kota wajib diisi.');
-        return false;
-      }
-      if (!formData.provinsi.trim()) {
-        setErrorMsg('Provinsi wajib diisi.');
-        return false;
-      }
-      if (!formData.teleponSiswa.trim()) {
-        setErrorMsg('No. HP/WA Siswa wajib diisi.');
-        return false;
-      }
-      if (!formData.asalSekolah.trim()) {
-        setErrorMsg('Asal Sekolah/SMP/MTs/Sederajat wajib diisi.');
-        return false;
-      }
-      if (!String(formData.tahunLulus).trim()) {
-        setErrorMsg('Tahun Lulus wajib diisi.');
-        return false;
-      }
+      if (!formData.alamat.trim()) return setErrorMsg('Alamat wajib diisi.'), false;
+      if (!formData.desa.trim()) return setErrorMsg('Desa/Kelurahan wajib diisi.'), false;
+      if (!formData.rT.trim() || !formData.rW.trim()) return setErrorMsg('RT dan RW wajib diisi.'), false;
+      if (!formData.kecamatan.trim()) return setErrorMsg('Kecamatan wajib diisi.'), false;
+      if (!formData.kabupatenKota.trim()) return setErrorMsg('Kabupaten/Kota wajib diisi.'), false;
+      if (!formData.provinsi.trim()) return setErrorMsg('Provinsi wajib diisi.'), false;
+      if (!formData.teleponSiswa.trim()) return setErrorMsg('No. HP/WA Siswa wajib diisi.'), false;
+      if (!formData.asalSekolah.trim()) return setErrorMsg('Asal Sekolah/SMP/MTs/Sederajat wajib diisi.'), false;
+      if (!String(formData.tahunLulus).trim()) return setErrorMsg('Tahun Lulus wajib diisi.'), false;
     }
 
     if (targetStep === 3) {
-      if (!formData.pilihanJurusan1) {
-        setErrorMsg('Pilihan Jurusan ke 1 wajib dipilih.');
-        return false;
-      }
-      if (!formData.pilihanJurusan2) {
-        setErrorMsg('Pilihan Jurusan ke 2 wajib dipilih.');
-        return false;
-      }
+      if (!formData.pilihanJurusan1) return setErrorMsg('Pilihan Jurusan ke 1 wajib dipilih.'), false;
+      if (!formData.pilihanJurusan2) return setErrorMsg('Pilihan Jurusan ke 2 wajib dipilih.'), false;
       if (formData.pilihanJurusan1 === formData.pilihanJurusan2) {
-        setErrorMsg('Pilihan Jurusan ke 1 dan ke 2 tidak boleh sama.');
-        return false;
+        return setErrorMsg('Pilihan Jurusan ke 1 dan ke 2 tidak boleh sama.'), false;
       }
-      if (!formData.sumberInformasi) {
-        setErrorMsg('Sumber Informasi SPMB wajib dipilih.');
-        return false;
-      }
-      if (!formData.namaOrtuWali.trim()) {
-        setErrorMsg('Nama Orangtua/Wali Murid wajib diisi.');
-        return false;
-      }
-      if (!formData.teleponOrtuWali.trim()) {
-        setErrorMsg('No. HP/WA Orangtua/Wali Murid wajib diisi.');
-        return false;
-      }
+      if (!formData.sumberInformasi) return setErrorMsg('Sumber Informasi SPMB wajib dipilih.'), false;
+      if (!formData.namaOrtuWali.trim()) return setErrorMsg('Nama Orangtua/Wali Murid wajib diisi.'), false;
+      if (!formData.teleponOrtuWali.trim()) return setErrorMsg('No. HP/WA Orangtua/Wali Murid wajib diisi.'), false;
       if (petugasLain && !formData.petugasLainnya.trim()) {
-        setErrorMsg('Nama Petugas Lainnya wajib diisi.');
-        return false;
+        return setErrorMsg('Nama Petugas Lainnya wajib diisi.'), false;
       }
     }
 
@@ -283,8 +227,8 @@ const Register: React.FC = () => {
   return (
     <div className="py-8 md:py-12 bg-slate-50 min-h-screen relative">
       {loading && (
-        <div className="fixed inset-0 z-[100] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-[2.5rem] p-10 max-w-sm w-full text-center shadow-2xl animate-scaleIn">
+        <div className="fixed inset-0 z-[100] bg-slate-900/85 flex items-center justify-center p-4">
+          <div className="bg-white rounded-[2.5rem] p-10 max-w-sm w-full text-center shadow-2xl">
             <div className="mb-8 relative">
               <div className="w-20 h-20 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin mx-auto" />
               <div className="absolute inset-0 flex items-center justify-center">
@@ -294,17 +238,16 @@ const Register: React.FC = () => {
               </div>
             </div>
             <h3 className="text-xl font-black text-slate-800 mb-2">Sedang Diproses</h3>
-            <p className="text-slate-500 text-sm font-medium animate-pulse">{loadingStatus}</p>
+            <p className="text-slate-500 text-sm font-medium">{loadingStatus}</p>
           </div>
         </div>
       )}
 
       <div className="container mx-auto px-4 max-w-3xl">
-        {/* Top Utility Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-xs transition"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-xs"
           >
             <span>←</span> Beranda
           </Link>
@@ -312,22 +255,20 @@ const Register: React.FC = () => {
           <div className="flex items-center gap-2">
             {draftSaved && (
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-1.5 rounded-xl">
-                ✓ Draft tersimpan otomatis
+                ✓ Draft tersimpan
               </span>
             )}
             <button
               type="button"
               onClick={handleResetForm}
-              className="text-xs font-semibold text-slate-500 hover:text-red-600 bg-white border border-slate-200 px-3 py-2 rounded-xl transition"
+              className="text-xs font-semibold text-slate-500 hover:text-red-600 bg-white border border-slate-200 px-3 py-2 rounded-xl"
             >
               Reset
             </button>
           </div>
         </div>
 
-        {/* Main Card */}
         <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
-          {/* Header Navy-Blue */}
           <div className="bg-gradient-to-br from-slate-900 via-blue-950 to-blue-900 px-6 sm:px-10 py-8 sm:py-10 text-white border-b-4 border-blue-500">
             <div className="inline-block px-3 py-1 bg-blue-500/20 border border-blue-400/30 text-sky-200 rounded-lg text-xs font-extrabold uppercase tracking-widest mb-3">
               Pendaftaran Online
@@ -341,8 +282,7 @@ const Register: React.FC = () => {
             </p>
           </div>
 
-          {/* Progress Stepper Bar */}
-          <div className="bg-slate-50/90 border-b border-slate-200/80 px-6 sm:px-10 py-5">
+          <div className="bg-slate-50 border-b border-slate-200/80 px-6 sm:px-10 py-5">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-extrabold uppercase tracking-wider text-blue-600">
                 Langkah {step} dari 3
@@ -351,7 +291,7 @@ const Register: React.FC = () => {
             </div>
             <div className="w-full bg-slate-200/80 h-2 rounded-full overflow-hidden mb-4">
               <div
-                className="bg-gradient-to-r from-blue-600 to-sky-400 h-full transition-all duration-300"
+                className="bg-blue-600 h-full transition-all duration-200"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -368,7 +308,7 @@ const Register: React.FC = () => {
                     key={item.num}
                     type="button"
                     onClick={() => goToStep(item.num)}
-                    className={`flex items-center justify-center gap-2 py-2.5 px-2 rounded-xl text-xs font-bold border transition ${
+                    className={`flex items-center justify-center gap-2 py-2.5 px-2 rounded-xl text-xs font-bold border ${
                       active
                         ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
                         : passed
@@ -395,19 +335,15 @@ const Register: React.FC = () => {
           </div>
 
           <form onSubmit={handleSubmit} className="p-6 sm:p-8 md:p-11">
-            {/* Inline Error Alert */}
             {errorMsg && (
-              <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold flex items-start gap-3 animate-fadeIn">
+              <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold flex items-start gap-3">
                 <span className="text-red-500 font-black">!</span>
                 <span>{errorMsg}</span>
               </div>
             )}
 
-            {/* =================================================================
-                STEP 1: DATA CALON PESERTA DIDIK
-            ================================================================= */}
             {step === 1 && (
-              <div className="space-y-6 animate-fadeIn">
+              <div className="space-y-6">
                 <SectionTitle number="01" title="Data Calon Peserta Didik" />
 
                 <div>
@@ -429,16 +365,16 @@ const Register: React.FC = () => {
                     Jenis Kelamin <span className="text-red-500">*</span>
                   </label>
                   <div className="grid grid-cols-2 gap-3">
-                    {['Laki-laki', 'Perempuan'].map((jk) => {
+                    {JENIS_KELAMIN_OPTIONS.map((jk) => {
                       const selected = formData.jenisKelamin === jk;
                       return (
                         <button
                           key={jk}
                           type="button"
                           onClick={() => setDirectField('jenisKelamin', jk)}
-                          className={`p-3.5 rounded-2xl border-2 text-left flex items-center justify-between transition ${
+                          className={`p-3.5 rounded-2xl border-2 text-left flex items-center justify-between ${
                             selected
-                              ? 'border-blue-600 bg-blue-50/80 text-blue-950 shadow-xs'
+                              ? 'border-blue-600 bg-blue-50 text-blue-950'
                               : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                           }`}
                         >
@@ -490,7 +426,7 @@ const Register: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => goToStep(2)}
-                    className="w-full sm:w-auto px-8 py-3.5 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2"
+                    className="w-full sm:w-auto px-8 py-3.5 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2"
                   >
                     <span>Lanjut: Alamat &amp; Sekolah</span>
                     <span>→</span>
@@ -499,11 +435,8 @@ const Register: React.FC = () => {
               </div>
             )}
 
-            {/* =================================================================
-                STEP 2: ALAMAT DOMISILI, KONTAK & ASAL SEKOLAH
-            ================================================================= */}
             {step === 2 && (
-              <div className="space-y-6 animate-fadeIn">
+              <div className="space-y-6">
                 <SectionTitle number="02" title="Domisili, Kontak & Asal Sekolah" />
 
                 <FormInput
@@ -623,14 +556,14 @@ const Register: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => goToStep(1)}
-                    className="w-full sm:w-auto px-6 py-3.5 bg-slate-100 text-slate-700 rounded-xl font-bold hover:bg-slate-200 transition"
+                    className="w-full sm:w-auto px-6 py-3.5 bg-slate-100 text-slate-700 rounded-xl font-bold hover:bg-slate-200"
                   >
                     ← Kembali
                   </button>
                   <button
                     type="button"
                     onClick={() => goToStep(3)}
-                    className="w-full sm:w-auto px-8 py-3.5 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2"
+                    className="w-full sm:w-auto px-8 py-3.5 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2"
                   >
                     <span>Lanjut: Jurusan &amp; Orang Tua</span>
                     <span>→</span>
@@ -639,12 +572,8 @@ const Register: React.FC = () => {
               </div>
             )}
 
-            {/* =================================================================
-                STEP 3: JURUSAN, INFORMASI, ORANG TUA & PETUGAS
-            ================================================================= */}
             {step === 3 && (
-              <div className="space-y-8 animate-fadeIn">
-                {/* Pilihan Jurusan */}
+              <div className="space-y-8">
                 <section>
                   <SectionTitle number="03" title="Pilihan Jurusan / Kompetensi Keahlian" />
                   <p className="text-sm text-slate-500 mb-4 -mt-2">
@@ -670,9 +599,9 @@ const Register: React.FC = () => {
                                 }
                                 setDirectField('pilihanJurusan1', jur);
                               }}
-                              className={`p-4 rounded-2xl border-2 text-left flex items-center justify-between gap-3 transition ${
+                              className={`p-4 rounded-2xl border-2 text-left flex items-center justify-between gap-3 ${
                                 selected
-                                  ? 'border-blue-600 bg-blue-50/80 text-blue-950 shadow-xs'
+                                  ? 'border-blue-600 bg-blue-50 text-blue-950'
                                   : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                               }`}
                             >
@@ -709,7 +638,6 @@ const Register: React.FC = () => {
                   </div>
                 </section>
 
-                {/* Informasi Pendaftaran */}
                 <section>
                   <SectionTitle number="04" title="Informasi Pendaftaran" />
                   <FormSelect
@@ -722,7 +650,6 @@ const Register: React.FC = () => {
                   />
                 </section>
 
-                {/* Data Orang Tua / Wali */}
                 <section>
                   <SectionTitle number="05" title="Data Orang Tua / Wali Murid" />
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -745,7 +672,6 @@ const Register: React.FC = () => {
                   </div>
                 </section>
 
-                {/* Petugas Pendaftaran */}
                 <section>
                   <SectionTitle number="06" title="Petugas Pendaftaran" />
                   <p className="text-sm text-slate-500 mb-4 -mt-2">
@@ -757,7 +683,7 @@ const Register: React.FC = () => {
                       label="Petugas Pendaftaran"
                       name="petugasPendaftaran"
                       value={formData.petugasPendaftaran}
-                      options={['-- Tidak Didampingi Petugas --', ...PETUGAS_OPTIONS, 'Yang lain']}
+                      options={PETUGAS_REGISTER_LIST}
                       onChange={(e) => {
                         if (e.target.value === 'Yang lain') {
                           setPetugasLain(true);
@@ -786,13 +712,13 @@ const Register: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => goToStep(2)}
-                    className="w-full sm:w-auto px-6 py-4 bg-slate-100 text-slate-700 rounded-xl font-bold hover:bg-slate-200 transition"
+                    className="w-full sm:w-auto px-6 py-4 bg-slate-100 text-slate-700 rounded-xl font-bold hover:bg-slate-200"
                   >
                     ← Kembali
                   </button>
                   <button
                     type="submit"
-                    className="w-full sm:w-auto px-10 py-4 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 transition shadow-lg shadow-green-600/25 flex items-center justify-center gap-3"
+                    className="w-full sm:w-auto px-10 py-4 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 shadow-lg shadow-green-600/25 flex items-center justify-center gap-3"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
@@ -814,13 +740,13 @@ const Register: React.FC = () => {
   );
 };
 
-const SectionTitle: React.FC<{ number: string; title: string }> = ({ number, title }) => (
+const SectionTitle: React.FC<{ number: string; title: string }> = React.memo(({ number, title }) => (
   <h3 className="text-lg font-bold text-slate-800 mb-5 flex items-center border-b border-slate-100 pb-3">
     <span className="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mr-3 text-sm font-bold shrink-0">
       {number}
     </span>
     {title}
   </h3>
-);
+));
 
 export default Register;
