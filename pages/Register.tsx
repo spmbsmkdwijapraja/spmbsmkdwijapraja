@@ -625,7 +625,7 @@ const Register: React.FC = () => {
                     name="nama"
                     formRef={formRef}
                     onFieldPresenceChange={syncProgress}
-                    placeholder="CONTOH: SOELTONY AHMAD"
+                    placeholder="CONTOH: AHMAD FAUZI"
                     uppercase
                     required
                   />
