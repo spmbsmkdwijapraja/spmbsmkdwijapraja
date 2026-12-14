@@ -41,6 +41,46 @@ interface RegisterFormValues {
   petugasLainnya: string;
 }
 
+const REQUIRED_REGISTER_FIELDS: (keyof RegisterFormValues)[] = [
+  'nama',
+  'jenisKelamin',
+  'agama',
+  'tempatLahir',
+  'tanggalLahir',
+  'alamat',
+  'desa',
+  'rT',
+  'rW',
+  'kecamatan',
+  'kabupatenKota',
+  'provinsi',
+  'teleponSiswa',
+  'asalSekolah',
+  'tahunLulus',
+  'pilihanJurusan1',
+  'pilihanJurusan2',
+  'sumberInformasi',
+  'namaOrtuWali',
+  'teleponOrtuWali',
+];
+
+const calculateRegisterProgress = (
+  values: RegisterFormValues,
+  isPetugasLain: boolean
+): number => {
+  const fields = isPetugasLain
+    ? [...REQUIRED_REGISTER_FIELDS, 'petugasLainnya' as keyof RegisterFormValues]
+    : REQUIRED_REGISTER_FIELDS;
+
+  let filled = 0;
+  for (const key of fields) {
+    if (String(values[key] || '').trim().length > 0) {
+      filled++;
+    }
+  }
+  return Math.round((filled / fields.length) * 100);
+};
+
 const createInitialForm = (): RegisterFormValues => ({
   nama: '',
   jenisKelamin: '',
@@ -75,11 +115,11 @@ interface PopupState {
   onConfirm?: () => void;
 }
 
-// Komponen Input Terisolasi: Mengetik hanya merender 1 kolom ini saja (0 lag)
 const FastFormInput: React.FC<{
   label: string;
   name: keyof RegisterFormValues;
   formRef: React.MutableRefObject<RegisterFormValues>;
+  onFieldPresenceChange?: () => void;
   type?: string;
   placeholder?: string;
   required?: boolean;
@@ -92,6 +132,7 @@ const FastFormInput: React.FC<{
     label,
     name,
     formRef,
+    onFieldPresenceChange,
     type,
     placeholder,
     required,
@@ -101,6 +142,7 @@ const FastFormInput: React.FC<{
     maxLength,
   }) => {
     const [val, setVal] = useState<string>(() => formRef.current[name] || '');
+    const hadValueRef = useRef<boolean>(Boolean((formRef.current[name] || '').trim()));
 
     const handleChange = (
       e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -111,6 +153,12 @@ const FastFormInput: React.FC<{
       if (maxLength) next = next.slice(0, maxLength);
       formRef.current[name] = next;
       setVal(next);
+
+      const hasValueNow = next.trim().length > 0;
+      if (hadValueRef.current !== hasValueNow) {
+        hadValueRef.current = hasValueNow;
+        onFieldPresenceChange?.();
+      }
     };
 
     return (
@@ -132,34 +180,44 @@ const FastFormSelect: React.FC<{
   label: string;
   name: keyof RegisterFormValues;
   formRef: React.MutableRefObject<RegisterFormValues>;
+  onFieldPresenceChange?: () => void;
   options: string[];
   required?: boolean;
   onValueChange?: (value: string) => boolean | void;
-}> = React.memo(({ label, name, formRef, options, required, onValueChange }) => {
-  const [val, setVal] = useState<string>(() => formRef.current[name] || '');
+}> = React.memo(
+  ({ label, name, formRef, onFieldPresenceChange, options, required, onValueChange }) => {
+    const [val, setVal] = useState<string>(() => formRef.current[name] || '');
+    const hadValueRef = useRef<boolean>(Boolean((formRef.current[name] || '').trim()));
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
-  ) => {
-    const next = e.target.value;
-    if (onValueChange && onValueChange(next) === false) {
-      return;
-    }
-    formRef.current[name] = next;
-    setVal(next);
-  };
+    const handleChange = (
+      e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    ) => {
+      const next = e.target.value;
+      if (onValueChange && onValueChange(next) === false) {
+        return;
+      }
+      formRef.current[name] = next;
+      setVal(next);
 
-  return (
-    <FormSelect
-      label={label}
-      name={name}
-      value={val}
-      onChange={handleChange}
-      options={options}
-      required={required}
-    />
-  );
-});
+      const hasValueNow = next.trim().length > 0;
+      if (hadValueRef.current !== hasValueNow) {
+        hadValueRef.current = hasValueNow;
+        onFieldPresenceChange?.();
+      }
+    };
+
+    return (
+      <FormSelect
+        label={label}
+        name={name}
+        value={val}
+        onChange={handleChange}
+        options={options}
+        required={required}
+      />
+    );
+  }
+);
 
 const Register: React.FC = () => {
   const navigate = useNavigate();
@@ -171,6 +229,9 @@ const Register: React.FC = () => {
   const [draftSaved, setDraftSaved] = useState(false);
   const [jenisKelamin, setJenisKelamin] = useState('');
   const [jurusan1, setJurusan1] = useState('');
+  const [progressPercent, setProgressPercent] = useState<number>(() =>
+    calculateRegisterProgress(createInitialForm(), false)
+  );
 
   const [popup, setPopup] = useState<PopupState>({
     open: false,
@@ -181,18 +242,27 @@ const Register: React.FC = () => {
 
   const formRef = useRef<RegisterFormValues>(createInitialForm());
 
+  const syncProgress = useCallback(
+    (overridePetugasLain?: boolean) => {
+      const isLain =
+        overridePetugasLain !== undefined ? overridePetugasLain : petugasLain;
+      setProgressPercent(calculateRegisterProgress(formRef.current, isLain));
+    },
+    [petugasLain]
+  );
+
   useEffect(() => {
     try {
       const saved = localStorage.getItem(DRAFT_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         formRef.current = { ...createInitialForm(), ...parsed };
+        const isLain = formRef.current.petugasPendaftaran === 'Yang lain';
         setJenisKelamin(formRef.current.jenisKelamin || '');
         setJurusan1(formRef.current.pilihanJurusan1 || '');
-        if (formRef.current.petugasPendaftaran === 'Yang lain') {
-          setPetugasLain(true);
-        }
+        setPetugasLain(isLain);
         setDraftSaved(true);
+        setProgressPercent(calculateRegisterProgress(formRef.current, isLain));
         setFormKey((k) => k + 1);
       }
     } catch {
@@ -341,11 +411,13 @@ const Register: React.FC = () => {
       message: 'Semua isian pada formulir pendaftaran akan dihapus dan kembali ke langkah awal.',
       onConfirm: () => {
         localStorage.removeItem(DRAFT_KEY);
-        formRef.current = createInitialForm();
+        const fresh = createInitialForm();
+        formRef.current = fresh;
         setJenisKelamin('');
         setJurusan1('');
         setPetugasLain(false);
         setDraftSaved(false);
+        setProgressPercent(calculateRegisterProgress(fresh, false));
         setStep(1);
         setFormKey((k) => k + 1);
         setPopup((p) => ({ ...p, open: false }));
@@ -423,17 +495,13 @@ const Register: React.FC = () => {
     }
   };
 
-  const progressPercent = Math.round((step / 3) * 100);
-
   return (
     <div className="py-8 md:py-12 bg-slate-50 min-h-screen relative">
-      {/* Pop-Up Modal Notifikasi */}
       <NotificationModal
         popup={popup}
         onClose={() => setPopup((p) => ({ ...p, open: false }))}
       />
 
-      {/* Overlay Loading */}
       {loading && (
         <div className="fixed inset-0 z-[100] bg-slate-900/80 flex items-center justify-center p-4">
           <div className="bg-white rounded-[2.5rem] p-10 max-w-sm w-full text-center shadow-2xl">
@@ -495,11 +563,15 @@ const Register: React.FC = () => {
               <span className="text-xs font-extrabold uppercase tracking-wider text-blue-600">
                 Langkah {step} dari 3
               </span>
-              <span className="text-xs font-bold text-slate-500">{progressPercent}% Selesai</span>
+              <span className="text-xs font-bold text-slate-600">
+                {progressPercent}% Data Wajib Terisi
+              </span>
             </div>
             <div className="w-full bg-slate-200/80 h-2 rounded-full overflow-hidden mb-4">
               <div
-                className="bg-blue-600 h-full transition-all duration-200"
+                className={`h-full transition-all duration-200 ${
+                  progressPercent === 100 ? 'bg-emerald-500' : 'bg-blue-600'
+                }`}
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -552,6 +624,7 @@ const Register: React.FC = () => {
                     label="Nama Lengkap"
                     name="nama"
                     formRef={formRef}
+                    onFieldPresenceChange={syncProgress}
                     placeholder="CONTOH: SOELTONY AHMAD"
                     uppercase
                     required
@@ -575,6 +648,7 @@ const Register: React.FC = () => {
                           onClick={() => {
                             formRef.current.jenisKelamin = jk;
                             setJenisKelamin(jk);
+                            syncProgress();
                           }}
                           className={`p-3.5 rounded-2xl border-2 text-left flex items-center justify-between ${
                             selected
@@ -602,6 +676,7 @@ const Register: React.FC = () => {
                   label="Agama"
                   name="agama"
                   formRef={formRef}
+                  onFieldPresenceChange={syncProgress}
                   options={AGAMA_OPTIONS}
                   required
                 />
@@ -611,6 +686,7 @@ const Register: React.FC = () => {
                     label="Tempat Lahir"
                     name="tempatLahir"
                     formRef={formRef}
+                    onFieldPresenceChange={syncProgress}
                     placeholder="Contoh: Pekalongan"
                     required
                   />
@@ -619,6 +695,7 @@ const Register: React.FC = () => {
                     name="tanggalLahir"
                     type="date"
                     formRef={formRef}
+                    onFieldPresenceChange={syncProgress}
                     required
                   />
                 </div>
@@ -644,6 +721,7 @@ const Register: React.FC = () => {
                   label="Alamat"
                   name="alamat"
                   formRef={formRef}
+                  onFieldPresenceChange={syncProgress}
                   placeholder="Nama Jalan / Gang / Nomor Rumah"
                   required
                   type="textarea"
@@ -651,12 +729,19 @@ const Register: React.FC = () => {
                 />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <FastFormInput label="Desa/Kelurahan" name="desa" formRef={formRef} required />
+                  <FastFormInput
+                    label="Desa/Kelurahan"
+                    name="desa"
+                    formRef={formRef}
+                    onFieldPresenceChange={syncProgress}
+                    required
+                  />
                   <div className="grid grid-cols-2 gap-4">
                     <FastFormInput
                       label="RT"
                       name="rT"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       placeholder="001"
                       required
                     />
@@ -664,6 +749,7 @@ const Register: React.FC = () => {
                       label="RW"
                       name="rW"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       placeholder="002"
                       required
                     />
@@ -671,12 +757,19 @@ const Register: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <FastFormInput label="Kecamatan" name="kecamatan" formRef={formRef} required />
+                  <FastFormInput
+                    label="Kecamatan"
+                    name="kecamatan"
+                    formRef={formRef}
+                    onFieldPresenceChange={syncProgress}
+                    required
+                  />
                   <div>
                     <FastFormInput
                       label="Kabupaten/Kota"
                       name="kabupatenKota"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       required
                     />
                     <p className="text-xs text-slate-500 -mt-3">
@@ -685,7 +778,13 @@ const Register: React.FC = () => {
                   </div>
                 </div>
 
-                <FastFormInput label="Provinsi" name="provinsi" formRef={formRef} required />
+                <FastFormInput
+                  label="Provinsi"
+                  name="provinsi"
+                  formRef={formRef}
+                  onFieldPresenceChange={syncProgress}
+                  required
+                />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-slate-100">
                   <div>
@@ -694,6 +793,7 @@ const Register: React.FC = () => {
                       name="teleponSiswa"
                       type="tel"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       placeholder="08xxxxxxxxxx"
                       digitsOnly
                       maxLength={15}
@@ -717,6 +817,7 @@ const Register: React.FC = () => {
                     label="Asal Sekolah/SMP/MTs/Sederajat"
                     name="asalSekolah"
                     formRef={formRef}
+                    onFieldPresenceChange={syncProgress}
                     placeholder="Contoh: SMP Negeri 1 Pekalongan"
                     required
                   />
@@ -725,6 +826,7 @@ const Register: React.FC = () => {
                     name="tahunLulus"
                     type="number"
                     formRef={formRef}
+                    onFieldPresenceChange={syncProgress}
                     required
                   />
                 </div>
@@ -779,6 +881,7 @@ const Register: React.FC = () => {
                                 }
                                 formRef.current.pilihanJurusan1 = jur;
                                 setJurusan1(jur);
+                                syncProgress();
                               }}
                               className={`p-4 rounded-2xl border-2 text-left flex items-center justify-between gap-3 ${
                                 selected
@@ -806,6 +909,7 @@ const Register: React.FC = () => {
                       label="Pilihan Jurusan ke 2 (Alternatif)"
                       name="pilihanJurusan2"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={JURUSAN_OPTIONS}
                       required
                       onValueChange={(val) => {
@@ -827,6 +931,7 @@ const Register: React.FC = () => {
                     label="Dari mana Anda mendapatkan info SPMB SMK Dwija Praja"
                     name="sumberInformasi"
                     formRef={formRef}
+                    onFieldPresenceChange={syncProgress}
                     options={INFO_SOURCES}
                     required
                   />
@@ -839,6 +944,7 @@ const Register: React.FC = () => {
                       label="Nama Orangtua/Wali Murid"
                       name="namaOrtuWali"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       required
                     />
                     <FastFormInput
@@ -846,6 +952,7 @@ const Register: React.FC = () => {
                       name="teleponOrtuWali"
                       type="tel"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       placeholder="08xxxxxxxxxx"
                       digitsOnly
                       maxLength={15}
@@ -867,7 +974,9 @@ const Register: React.FC = () => {
                       formRef={formRef}
                       options={PETUGAS_REGISTER_LIST}
                       onValueChange={(val) => {
-                        setPetugasLain(val === 'Yang lain');
+                        const isLain = val === 'Yang lain';
+                        setPetugasLain(isLain);
+                        syncProgress(isLain);
                       }}
                     />
 
@@ -876,6 +985,7 @@ const Register: React.FC = () => {
                         label="Nama Petugas Lainnya"
                         name="petugasLainnya"
                         formRef={formRef}
+                        onFieldPresenceChange={syncProgress}
                         uppercase
                         required
                         placeholder="Masukkan nama petugas lainnya"
