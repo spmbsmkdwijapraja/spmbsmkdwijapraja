@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FormInput, FormSelect } from '../components/FormComponents';
 import {
@@ -11,11 +11,37 @@ import {
 } from '../constants';
 import { api } from '../services/api';
 
-const DRAFT_KEY = 'spmb_dwijapraja_register_draft_v1';
+const DRAFT_KEY = 'spmb_dwijapraja_register_draft_v2';
 const JENIS_KELAMIN_OPTIONS = ['Laki-laki', 'Perempuan'];
 const PETUGAS_REGISTER_LIST = ['-- Tidak Didampingi Petugas --', ...PETUGAS_OPTIONS, 'Yang lain'];
 
-const INITIAL_FORM = {
+interface RegisterFormValues {
+  nama: string;
+  jenisKelamin: string;
+  agama: string;
+  tempatLahir: string;
+  tanggalLahir: string;
+  alamat: string;
+  desa: string;
+  rT: string;
+  rW: string;
+  kecamatan: string;
+  kabupatenKota: string;
+  provinsi: string;
+  teleponSiswa: string;
+  email: string;
+  asalSekolah: string;
+  tahunLulus: string;
+  pilihanJurusan1: string;
+  pilihanJurusan2: string;
+  sumberInformasi: string;
+  namaOrtuWali: string;
+  teleponOrtuWali: string;
+  petugasPendaftaran: string;
+  petugasLainnya: string;
+}
+
+const createInitialForm = (): RegisterFormValues => ({
   nama: '',
   jenisKelamin: '',
   agama: '',
@@ -31,7 +57,7 @@ const INITIAL_FORM = {
   teleponSiswa: '',
   email: '',
   asalSekolah: '',
-  tahunLulus: TAHUN_1,
+  tahunLulus: String(TAHUN_1),
   pilihanJurusan1: '',
   pilihanJurusan2: '',
   sumberInformasi: '',
@@ -39,186 +65,361 @@ const INITIAL_FORM = {
   teleponOrtuWali: '',
   petugasPendaftaran: '',
   petugasLainnya: '',
-};
+});
+
+interface PopupState {
+  open: boolean;
+  type: 'warning' | 'error' | 'confirm';
+  title: string;
+  message: string;
+  onConfirm?: () => void;
+}
+
+// Komponen Input Terisolasi: Mengetik hanya merender 1 kolom ini saja (0 lag)
+const FastFormInput: React.FC<{
+  label: string;
+  name: keyof RegisterFormValues;
+  formRef: React.MutableRefObject<RegisterFormValues>;
+  type?: string;
+  placeholder?: string;
+  required?: boolean;
+  rows?: number;
+  uppercase?: boolean;
+  digitsOnly?: boolean;
+  maxLength?: number;
+}> = React.memo(
+  ({
+    label,
+    name,
+    formRef,
+    type,
+    placeholder,
+    required,
+    rows,
+    uppercase,
+    digitsOnly,
+    maxLength,
+  }) => {
+    const [val, setVal] = useState<string>(() => formRef.current[name] || '');
+
+    const handleChange = (
+      e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    ) => {
+      let next = e.target.value;
+      if (uppercase) next = next.toUpperCase();
+      if (digitsOnly) next = next.replace(/\D/g, '');
+      if (maxLength) next = next.slice(0, maxLength);
+      formRef.current[name] = next;
+      setVal(next);
+    };
+
+    return (
+      <FormInput
+        label={label}
+        name={name}
+        type={type}
+        value={val}
+        onChange={handleChange}
+        placeholder={placeholder}
+        required={required}
+        rows={rows}
+      />
+    );
+  }
+);
+
+const FastFormSelect: React.FC<{
+  label: string;
+  name: keyof RegisterFormValues;
+  formRef: React.MutableRefObject<RegisterFormValues>;
+  options: string[];
+  required?: boolean;
+  onValueChange?: (value: string) => boolean | void;
+}> = React.memo(({ label, name, formRef, options, required, onValueChange }) => {
+  const [val, setVal] = useState<string>(() => formRef.current[name] || '');
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
+    const next = e.target.value;
+    if (onValueChange && onValueChange(next) === false) {
+      return;
+    }
+    formRef.current[name] = next;
+    setVal(next);
+  };
+
+  return (
+    <FormSelect
+      label={label}
+      name={name}
+      value={val}
+      onChange={handleChange}
+      options={options}
+      required={required}
+    />
+  );
+});
 
 const Register: React.FC = () => {
   const navigate = useNavigate();
   const [step, setStep] = useState<number>(1);
+  const [formKey, setFormKey] = useState<number>(0);
   const [loading, setLoading] = useState(false);
   const [loadingStatus, setLoadingStatus] = useState('Memulai pendaftaran...');
   const [petugasLain, setPetugasLain] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
   const [draftSaved, setDraftSaved] = useState(false);
-  const [formData, setFormData] = useState(INITIAL_FORM);
-  const isFirstRender = useRef(true);
+  const [jenisKelamin, setJenisKelamin] = useState('');
+  const [jurusan1, setJurusan1] = useState('');
+
+  const [popup, setPopup] = useState<PopupState>({
+    open: false,
+    type: 'warning',
+    title: '',
+    message: '',
+  });
+
+  const formRef = useRef<RegisterFormValues>(createInitialForm());
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(DRAFT_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        setFormData((prev) => ({ ...prev, ...parsed }));
-        if (parsed.petugasPendaftaran === 'Yang lain') {
+        formRef.current = { ...createInitialForm(), ...parsed };
+        setJenisKelamin(formRef.current.jenisKelamin || '');
+        setJurusan1(formRef.current.pilihanJurusan1 || '');
+        if (formRef.current.petugasPendaftaran === 'Yang lain') {
           setPetugasLain(true);
         }
         setDraftSaved(true);
+        setFormKey((k) => k + 1);
       }
     } catch {
-      // Abaikan jika storage tidak tersedia
+      // Abaikan jika localStorage diblokir
     }
   }, []);
 
-  // Simpan draft hanya setelah user berhenti mengetik 700ms (anti-lag)
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-    const timer = setTimeout(() => {
-      try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(formData));
-        setDraftSaved(true);
-      } catch {
-        // Abaikan error quota
+    if (!popup.open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || (e.key === 'Enter' && popup.type !== 'confirm')) {
+        e.preventDefault();
+        setPopup((p) => ({ ...p, open: false }));
       }
-    }, 700);
-    return () => clearTimeout(timer);
-  }, [formData]);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [popup.open, popup.type]);
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
-    if (errorMsg) setErrorMsg('');
+  const showAlertPopup = useCallback(
+    (title: string, message: string, type: 'warning' | 'error' = 'warning') => {
+      setPopup({ open: true, type, title, message });
+    },
+    []
+  );
 
-    let formattedValue = value;
-    if (name === 'nama' || name === 'petugasLainnya') {
-      formattedValue = value.toUpperCase();
-    } else if (name === 'teleponSiswa' || name === 'teleponOrtuWali') {
-      formattedValue = value.replace(/\D/g, '').slice(0, 15);
+  const persistDraft = useCallback(() => {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(formRef.current));
+      setDraftSaved(true);
+    } catch {
+      // Abaikan error quota
     }
-
-    setFormData((prev) => ({ ...prev, [name]: formattedValue }));
-  };
-
-  const setDirectField = (name: keyof typeof INITIAL_FORM, value: string) => {
-    if (errorMsg) setErrorMsg('');
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  }, []);
 
   const validateStep = (targetStep: number): boolean => {
+    const d = formRef.current;
     if (targetStep === 1) {
-      if (!formData.nama.trim()) return setErrorMsg('Nama Lengkap wajib diisi.'), false;
-      if (!formData.jenisKelamin) return setErrorMsg('Jenis Kelamin wajib dipilih.'), false;
-      if (!formData.agama) return setErrorMsg('Agama wajib dipilih.'), false;
-      if (!formData.tempatLahir.trim()) return setErrorMsg('Tempat Lahir wajib diisi.'), false;
-      if (!formData.tanggalLahir.trim()) return setErrorMsg('Tanggal Lahir wajib diisi.'), false;
+      if (!d.nama.trim()) {
+        showAlertPopup('Data Belum Lengkap', 'Nama Lengkap wajib diisi.');
+        return false;
+      }
+      if (!d.jenisKelamin) {
+        showAlertPopup('Data Belum Lengkap', 'Jenis Kelamin wajib dipilih.');
+        return false;
+      }
+      if (!d.agama) {
+        showAlertPopup('Data Belum Lengkap', 'Agama wajib dipilih.');
+        return false;
+      }
+      if (!d.tempatLahir.trim()) {
+        showAlertPopup('Data Belum Lengkap', 'Tempat Lahir wajib diisi.');
+        return false;
+      }
+      if (!d.tanggalLahir.trim()) {
+        showAlertPopup('Data Belum Lengkap', 'Tanggal Lahir wajib diisi.');
+        return false;
+      }
     }
 
     if (targetStep === 2) {
-      if (!formData.alamat.trim()) return setErrorMsg('Alamat wajib diisi.'), false;
-      if (!formData.desa.trim()) return setErrorMsg('Desa/Kelurahan wajib diisi.'), false;
-      if (!formData.rT.trim() || !formData.rW.trim()) return setErrorMsg('RT dan RW wajib diisi.'), false;
-      if (!formData.kecamatan.trim()) return setErrorMsg('Kecamatan wajib diisi.'), false;
-      if (!formData.kabupatenKota.trim()) return setErrorMsg('Kabupaten/Kota wajib diisi.'), false;
-      if (!formData.provinsi.trim()) return setErrorMsg('Provinsi wajib diisi.'), false;
-      if (!formData.teleponSiswa.trim()) return setErrorMsg('No. HP/WA Siswa wajib diisi.'), false;
-      if (!formData.asalSekolah.trim()) return setErrorMsg('Asal Sekolah/SMP/MTs/Sederajat wajib diisi.'), false;
-      if (!String(formData.tahunLulus).trim()) return setErrorMsg('Tahun Lulus wajib diisi.'), false;
+      if (!d.alamat.trim()) {
+        showAlertPopup('Data Belum Lengkap', 'Alamat wajib diisi.');
+        return false;
+      }
+      if (!d.desa.trim()) {
+        showAlertPopup('Data Belum Lengkap', 'Desa/Kelurahan wajib diisi.');
+        return false;
+      }
+      if (!d.rT.trim() || !d.rW.trim()) {
+        showAlertPopup('Data Belum Lengkap', 'RT dan RW wajib diisi.');
+        return false;
+      }
+      if (!d.kecamatan.trim()) {
+        showAlertPopup('Data Belum Lengkap', 'Kecamatan wajib diisi.');
+        return false;
+      }
+      if (!d.kabupatenKota.trim()) {
+        showAlertPopup('Data Belum Lengkap', 'Kabupaten/Kota wajib diisi.');
+        return false;
+      }
+      if (!d.provinsi.trim()) {
+        showAlertPopup('Data Belum Lengkap', 'Provinsi wajib diisi.');
+        return false;
+      }
+      if (!d.teleponSiswa.trim()) {
+        showAlertPopup('Data Belum Lengkap', 'No. HP/WA Siswa wajib diisi.');
+        return false;
+      }
+      if (!d.asalSekolah.trim()) {
+        showAlertPopup('Data Belum Lengkap', 'Asal Sekolah/SMP/MTs/Sederajat wajib diisi.');
+        return false;
+      }
+      if (!String(d.tahunLulus).trim()) {
+        showAlertPopup('Data Belum Lengkap', 'Tahun Lulus wajib diisi.');
+        return false;
+      }
     }
 
     if (targetStep === 3) {
-      if (!formData.pilihanJurusan1) return setErrorMsg('Pilihan Jurusan ke 1 wajib dipilih.'), false;
-      if (!formData.pilihanJurusan2) return setErrorMsg('Pilihan Jurusan ke 2 wajib dipilih.'), false;
-      if (formData.pilihanJurusan1 === formData.pilihanJurusan2) {
-        return setErrorMsg('Pilihan Jurusan ke 1 dan ke 2 tidak boleh sama.'), false;
+      if (!d.pilihanJurusan1) {
+        showAlertPopup('Data Belum Lengkap', 'Pilihan Jurusan ke 1 wajib dipilih.');
+        return false;
       }
-      if (!formData.sumberInformasi) return setErrorMsg('Sumber Informasi SPMB wajib dipilih.'), false;
-      if (!formData.namaOrtuWali.trim()) return setErrorMsg('Nama Orangtua/Wali Murid wajib diisi.'), false;
-      if (!formData.teleponOrtuWali.trim()) return setErrorMsg('No. HP/WA Orangtua/Wali Murid wajib diisi.'), false;
-      if (petugasLain && !formData.petugasLainnya.trim()) {
-        return setErrorMsg('Nama Petugas Lainnya wajib diisi.'), false;
+      if (!d.pilihanJurusan2) {
+        showAlertPopup('Data Belum Lengkap', 'Pilihan Jurusan ke 2 wajib dipilih.');
+        return false;
+      }
+      if (d.pilihanJurusan1 === d.pilihanJurusan2) {
+        showAlertPopup('Pilihan Jurusan Sama', 'Pilihan Jurusan ke 1 dan ke 2 tidak boleh sama.');
+        return false;
+      }
+      if (!d.sumberInformasi) {
+        showAlertPopup('Data Belum Lengkap', 'Sumber Informasi SPMB wajib dipilih.');
+        return false;
+      }
+      if (!d.namaOrtuWali.trim()) {
+        showAlertPopup('Data Belum Lengkap', 'Nama Orangtua/Wali Murid wajib diisi.');
+        return false;
+      }
+      if (!d.teleponOrtuWali.trim()) {
+        showAlertPopup('Data Belum Lengkap', 'No. HP/WA Orangtua/Wali Murid wajib diisi.');
+        return false;
+      }
+      if (petugasLain && !d.petugasLainnya.trim()) {
+        showAlertPopup('Data Belum Lengkap', 'Nama Petugas Lainnya wajib diisi.');
+        return false;
       }
     }
 
-    setErrorMsg('');
     return true;
   };
 
   const goToStep = (next: number) => {
-    if (next > step && !validateStep(step)) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
+    if (next > step && !validateStep(step)) return;
+    persistDraft();
     setStep(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleResetForm = () => {
-    if (!window.confirm('Kosongkan semua isian formulir pendaftaran?')) return;
-    localStorage.removeItem(DRAFT_KEY);
-    setFormData(INITIAL_FORM);
-    setPetugasLain(false);
-    setDraftSaved(false);
-    setErrorMsg('');
-    setStep(1);
+  const handleResetConfirm = () => {
+    setPopup({
+      open: true,
+      type: 'confirm',
+      title: 'Kosongkan Formulir?',
+      message: 'Semua isian pada formulir pendaftaran akan dihapus dan kembali ke langkah awal.',
+      onConfirm: () => {
+        localStorage.removeItem(DRAFT_KEY);
+        formRef.current = createInitialForm();
+        setJenisKelamin('');
+        setJurusan1('');
+        setPetugasLain(false);
+        setDraftSaved(false);
+        setStep(1);
+        setFormKey((k) => k + 1);
+        setPopup((p) => ({ ...p, open: false }));
+      },
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateStep(1) || !validateStep(2) || !validateStep(3)) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
+    if (!validateStep(1) || !validateStep(2) || !validateStep(3)) return;
 
+    const d = formRef.current;
     setLoading(true);
     setLoadingStatus('Mengirim data pendaftaran...');
-    setTimeout(() => setLoadingStatus('Menyusun bukti pendaftaran...'), 2000);
+    const statusTimer = setTimeout(
+      () => setLoadingStatus('Menyusun bukti pendaftaran...'),
+      2000
+    );
 
     try {
       const petugasFinal = petugasLain
-        ? formData.petugasLainnya.trim()
-        : formData.petugasPendaftaran === '-- Tidak Didampingi Petugas --'
+        ? d.petugasLainnya.trim()
+        : d.petugasPendaftaran === '-- Tidak Didampingi Petugas --'
         ? ''
-        : formData.petugasPendaftaran;
+        : d.petugasPendaftaran;
 
       const payload = {
-        nama: formData.nama.trim().replace(/\s+/g, ' ').toUpperCase(),
-        jenisKelamin: formData.jenisKelamin,
-        agama: formData.agama,
-        tempatLahir: formData.tempatLahir.trim(),
-        tanggalLahir: formData.tanggalLahir,
-        alamat: formData.alamat.trim(),
-        desa: formData.desa.trim(),
-        rT: formData.rT.trim(),
-        rW: formData.rW.trim(),
-        kecamatan: formData.kecamatan.trim(),
-        kabupatenKota: formData.kabupatenKota.trim(),
-        provinsi: formData.provinsi.trim(),
-        teleponSiswa: formData.teleponSiswa.trim(),
-        email: formData.email.trim(),
-        asalSekolah: formData.asalSekolah.trim(),
-        tahunLulus: String(formData.tahunLulus).trim(),
-        pilihanJurusan1: formData.pilihanJurusan1,
-        pilihanJurusan2: formData.pilihanJurusan2,
-        sumberInformasi: formData.sumberInformasi,
-        namaOrtuWali: formData.namaOrtuWali.trim(),
-        teleponOrtuWali: formData.teleponOrtuWali.trim(),
+        nama: d.nama.trim().replace(/\s+/g, ' ').toUpperCase(),
+        jenisKelamin: d.jenisKelamin,
+        agama: d.agama,
+        tempatLahir: d.tempatLahir.trim(),
+        tanggalLahir: d.tanggalLahir,
+        alamat: d.alamat.trim(),
+        desa: d.desa.trim(),
+        rT: d.rT.trim(),
+        rW: d.rW.trim(),
+        kecamatan: d.kecamatan.trim(),
+        kabupatenKota: d.kabupatenKota.trim(),
+        provinsi: d.provinsi.trim(),
+        teleponSiswa: d.teleponSiswa.trim(),
+        email: d.email.trim(),
+        asalSekolah: d.asalSekolah.trim(),
+        tahunLulus: String(d.tahunLulus).trim(),
+        pilihanJurusan1: d.pilihanJurusan1,
+        pilihanJurusan2: d.pilihanJurusan2,
+        sumberInformasi: d.sumberInformasi,
+        namaOrtuWali: d.namaOrtuWali.trim(),
+        teleponOrtuWali: d.teleponOrtuWali.trim(),
         petugasPendaftaran: petugasFinal,
       };
 
       const result = await api.submitRegistration(payload);
+      clearTimeout(statusTimer);
+
       if (result.success) {
         localStorage.removeItem(DRAFT_KEY);
         navigate('/success', { state: { data: result } });
       } else {
-        setErrorMsg('Gagal mengirim pendaftaran: ' + result.error);
         setLoading(false);
+        showAlertPopup(
+          'Gagal Mengirim Pendaftaran',
+          result.error || 'Terjadi kesalahan saat menyimpan data.',
+          'error'
+        );
       }
     } catch (error) {
+      clearTimeout(statusTimer);
       console.error('Submission error:', error);
-      setErrorMsg('Terjadi kesalahan koneksi ke server.');
       setLoading(false);
+      showAlertPopup(
+        'Koneksi Bermasalah',
+        'Terjadi kesalahan koneksi ke server. Silakan coba beberapa saat lagi.',
+        'error'
+      );
     }
   };
 
@@ -226,8 +427,15 @@ const Register: React.FC = () => {
 
   return (
     <div className="py-8 md:py-12 bg-slate-50 min-h-screen relative">
+      {/* Pop-Up Modal Notifikasi */}
+      <NotificationModal
+        popup={popup}
+        onClose={() => setPopup((p) => ({ ...p, open: false }))}
+      />
+
+      {/* Overlay Loading */}
       {loading && (
-        <div className="fixed inset-0 z-[100] bg-slate-900/85 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[100] bg-slate-900/80 flex items-center justify-center p-4">
           <div className="bg-white rounded-[2.5rem] p-10 max-w-sm w-full text-center shadow-2xl">
             <div className="mb-8 relative">
               <div className="w-20 h-20 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin mx-auto" />
@@ -260,7 +468,7 @@ const Register: React.FC = () => {
             )}
             <button
               type="button"
-              onClick={handleResetForm}
+              onClick={handleResetConfirm}
               className="text-xs font-semibold text-slate-500 hover:text-red-600 bg-white border border-slate-200 px-3 py-2 rounded-xl"
             >
               Reset
@@ -334,25 +542,18 @@ const Register: React.FC = () => {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-6 sm:p-8 md:p-11">
-            {errorMsg && (
-              <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold flex items-start gap-3">
-                <span className="text-red-500 font-black">!</span>
-                <span>{errorMsg}</span>
-              </div>
-            )}
-
+          <form key={formKey} onSubmit={handleSubmit} className="p-6 sm:p-8 md:p-11">
             {step === 1 && (
               <div className="space-y-6">
                 <SectionTitle number="01" title="Data Calon Peserta Didik" />
 
                 <div>
-                  <FormInput
+                  <FastFormInput
                     label="Nama Lengkap"
                     name="nama"
-                    value={formData.nama}
-                    onChange={handleChange}
+                    formRef={formRef}
                     placeholder="CONTOH: SOELTONY AHMAD"
+                    uppercase
                     required
                   />
                   <p className="text-xs text-slate-500 -mt-3">
@@ -366,12 +567,15 @@ const Register: React.FC = () => {
                   </label>
                   <div className="grid grid-cols-2 gap-3">
                     {JENIS_KELAMIN_OPTIONS.map((jk) => {
-                      const selected = formData.jenisKelamin === jk;
+                      const selected = jenisKelamin === jk;
                       return (
                         <button
                           key={jk}
                           type="button"
-                          onClick={() => setDirectField('jenisKelamin', jk)}
+                          onClick={() => {
+                            formRef.current.jenisKelamin = jk;
+                            setJenisKelamin(jk);
+                          }}
                           className={`p-3.5 rounded-2xl border-2 text-left flex items-center justify-between ${
                             selected
                               ? 'border-blue-600 bg-blue-50 text-blue-950'
@@ -394,30 +598,27 @@ const Register: React.FC = () => {
                   </div>
                 </div>
 
-                <FormSelect
+                <FastFormSelect
                   label="Agama"
                   name="agama"
-                  value={formData.agama}
-                  onChange={handleChange}
+                  formRef={formRef}
                   options={AGAMA_OPTIONS}
                   required
                 />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <FormInput
+                  <FastFormInput
                     label="Tempat Lahir"
                     name="tempatLahir"
-                    value={formData.tempatLahir}
-                    onChange={handleChange}
+                    formRef={formRef}
                     placeholder="Contoh: Pekalongan"
                     required
                   />
-                  <FormInput
+                  <FastFormInput
                     label="Tanggal Lahir"
                     name="tanggalLahir"
                     type="date"
-                    value={formData.tanggalLahir}
-                    onChange={handleChange}
+                    formRef={formRef}
                     required
                   />
                 </div>
@@ -439,11 +640,10 @@ const Register: React.FC = () => {
               <div className="space-y-6">
                 <SectionTitle number="02" title="Domisili, Kontak & Asal Sekolah" />
 
-                <FormInput
+                <FastFormInput
                   label="Alamat"
                   name="alamat"
-                  value={formData.alamat}
-                  onChange={handleChange}
+                  formRef={formRef}
                   placeholder="Nama Jalan / Gang / Nomor Rumah"
                   required
                   type="textarea"
@@ -451,27 +651,19 @@ const Register: React.FC = () => {
                 />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <FormInput
-                    label="Desa/Kelurahan"
-                    name="desa"
-                    value={formData.desa}
-                    onChange={handleChange}
-                    required
-                  />
+                  <FastFormInput label="Desa/Kelurahan" name="desa" formRef={formRef} required />
                   <div className="grid grid-cols-2 gap-4">
-                    <FormInput
+                    <FastFormInput
                       label="RT"
                       name="rT"
-                      value={formData.rT}
-                      onChange={handleChange}
+                      formRef={formRef}
                       placeholder="001"
                       required
                     />
-                    <FormInput
+                    <FastFormInput
                       label="RW"
                       name="rW"
-                      value={formData.rW}
-                      onChange={handleChange}
+                      formRef={formRef}
                       placeholder="002"
                       required
                     />
@@ -479,19 +671,12 @@ const Register: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <FormInput
-                    label="Kecamatan"
-                    name="kecamatan"
-                    value={formData.kecamatan}
-                    onChange={handleChange}
-                    required
-                  />
+                  <FastFormInput label="Kecamatan" name="kecamatan" formRef={formRef} required />
                   <div>
-                    <FormInput
+                    <FastFormInput
                       label="Kabupaten/Kota"
                       name="kabupatenKota"
-                      value={formData.kabupatenKota}
-                      onChange={handleChange}
+                      formRef={formRef}
                       required
                     />
                     <p className="text-xs text-slate-500 -mt-3">
@@ -500,54 +685,46 @@ const Register: React.FC = () => {
                   </div>
                 </div>
 
-                <FormInput
-                  label="Provinsi"
-                  name="provinsi"
-                  value={formData.provinsi}
-                  onChange={handleChange}
-                  required
-                />
+                <FastFormInput label="Provinsi" name="provinsi" formRef={formRef} required />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-slate-100">
                   <div>
-                    <FormInput
+                    <FastFormInput
                       label="No. HP/WA Siswa"
                       name="teleponSiswa"
                       type="tel"
-                      value={formData.teleponSiswa}
-                      onChange={handleChange}
+                      formRef={formRef}
                       placeholder="08xxxxxxxxxx"
+                      digitsOnly
+                      maxLength={15}
                       required
                     />
                     <p className="text-xs text-slate-500 -mt-3 leading-relaxed">
                       Usahakan belum pernah didaftarkan pada pendaftar lain, jika no HP sudah terdaftar maka hanya menerima formulir via email dan tidak dapat menerima formulir dari chat WA. Anda juga dapat mengunduh dan mencetak formulir di sekretariat PPDB SMK Dwija Praja secara langsung.
                     </p>
                   </div>
-                  <FormInput
+                  <FastFormInput
                     label="Alamat Email"
                     name="email"
                     type="email"
-                    value={formData.email}
-                    onChange={handleChange}
+                    formRef={formRef}
                     placeholder="Opsional"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-slate-100">
-                  <FormInput
+                  <FastFormInput
                     label="Asal Sekolah/SMP/MTs/Sederajat"
                     name="asalSekolah"
-                    value={formData.asalSekolah}
-                    onChange={handleChange}
+                    formRef={formRef}
                     placeholder="Contoh: SMP Negeri 1 Pekalongan"
                     required
                   />
-                  <FormInput
+                  <FastFormInput
                     label="Tahun Lulus"
                     name="tahunLulus"
                     type="number"
-                    value={formData.tahunLulus}
-                    onChange={handleChange}
+                    formRef={formRef}
                     required
                   />
                 </div>
@@ -587,17 +764,21 @@ const Register: React.FC = () => {
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {JURUSAN_OPTIONS.map((jur) => {
-                          const selected = formData.pilihanJurusan1 === jur;
+                          const selected = jurusan1 === jur;
                           return (
                             <button
                               key={jur}
                               type="button"
                               onClick={() => {
-                                if (jur === formData.pilihanJurusan2) {
-                                  setErrorMsg('Pilihan Jurusan ke 1 tidak boleh sama dengan ke 2.');
+                                if (jur === formRef.current.pilihanJurusan2) {
+                                  showAlertPopup(
+                                    'Pilihan Jurusan Sama',
+                                    'Pilihan Jurusan ke 1 tidak boleh sama dengan Pilihan ke 2.'
+                                  );
                                   return;
                                 }
-                                setDirectField('pilihanJurusan1', jur);
+                                formRef.current.pilihanJurusan1 = jur;
+                                setJurusan1(jur);
                               }}
                               className={`p-4 rounded-2xl border-2 text-left flex items-center justify-between gap-3 ${
                                 selected
@@ -621,18 +802,20 @@ const Register: React.FC = () => {
                       </div>
                     </div>
 
-                    <FormSelect
+                    <FastFormSelect
                       label="Pilihan Jurusan ke 2 (Alternatif)"
                       name="pilihanJurusan2"
-                      value={formData.pilihanJurusan2}
+                      formRef={formRef}
                       options={JURUSAN_OPTIONS}
                       required
-                      onChange={(e) => {
-                        if (e.target.value && e.target.value === formData.pilihanJurusan1) {
-                          setErrorMsg('Pilihan Jurusan ke 2 tidak boleh sama dengan ke 1.');
-                          return;
+                      onValueChange={(val) => {
+                        if (val && val === formRef.current.pilihanJurusan1) {
+                          showAlertPopup(
+                            'Pilihan Jurusan Sama',
+                            'Pilihan Jurusan ke 2 tidak boleh sama dengan Pilihan ke 1.'
+                          );
+                          return false;
                         }
-                        handleChange(e);
                       }}
                     />
                   </div>
@@ -640,33 +823,32 @@ const Register: React.FC = () => {
 
                 <section>
                   <SectionTitle number="04" title="Informasi Pendaftaran" />
-                  <FormSelect
+                  <FastFormSelect
                     label="Dari mana Anda mendapatkan info SPMB SMK Dwija Praja"
                     name="sumberInformasi"
-                    value={formData.sumberInformasi}
+                    formRef={formRef}
                     options={INFO_SOURCES}
                     required
-                    onChange={handleChange}
                   />
                 </section>
 
                 <section>
                   <SectionTitle number="05" title="Data Orang Tua / Wali Murid" />
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <FormInput
+                    <FastFormInput
                       label="Nama Orangtua/Wali Murid"
                       name="namaOrtuWali"
-                      value={formData.namaOrtuWali}
-                      onChange={handleChange}
+                      formRef={formRef}
                       required
                     />
-                    <FormInput
+                    <FastFormInput
                       label="No. HP/WA Orangtua/Wali Murid"
                       name="teleponOrtuWali"
                       type="tel"
-                      value={formData.teleponOrtuWali}
-                      onChange={handleChange}
+                      formRef={formRef}
                       placeholder="08xxxxxxxxxx"
+                      digitsOnly
+                      maxLength={15}
                       required
                     />
                   </div>
@@ -679,28 +861,22 @@ const Register: React.FC = () => {
                   </p>
 
                   <div className="space-y-4">
-                    <FormSelect
+                    <FastFormSelect
                       label="Petugas Pendaftaran"
                       name="petugasPendaftaran"
-                      value={formData.petugasPendaftaran}
+                      formRef={formRef}
                       options={PETUGAS_REGISTER_LIST}
-                      onChange={(e) => {
-                        if (e.target.value === 'Yang lain') {
-                          setPetugasLain(true);
-                          setDirectField('petugasPendaftaran', 'Yang lain');
-                        } else {
-                          setPetugasLain(false);
-                          handleChange(e);
-                        }
+                      onValueChange={(val) => {
+                        setPetugasLain(val === 'Yang lain');
                       }}
                     />
 
                     {petugasLain && (
-                      <FormInput
+                      <FastFormInput
                         label="Nama Petugas Lainnya"
                         name="petugasLainnya"
-                        value={formData.petugasLainnya}
-                        onChange={handleChange}
+                        formRef={formRef}
+                        uppercase
                         required
                         placeholder="Masukkan nama petugas lainnya"
                       />
@@ -739,6 +915,84 @@ const Register: React.FC = () => {
     </div>
   );
 };
+
+const NotificationModal: React.FC<{
+  popup: PopupState;
+  onClose: () => void;
+}> = React.memo(({ popup, onClose }) => {
+  if (!popup.open) return null;
+
+  const isError = popup.type === 'error';
+  const isConfirm = popup.type === 'confirm';
+
+  return (
+    <div
+      className="fixed inset-0 z-[110] bg-slate-900/65 flex items-center justify-center p-4"
+      onClick={() => {
+        if (!isConfirm) onClose();
+      }}
+    >
+      <div
+        className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 text-center"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div
+          className={`w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center ${
+            isError
+              ? 'bg-red-100 text-red-600'
+              : isConfirm
+              ? 'bg-slate-100 text-slate-700'
+              : 'bg-amber-100 text-amber-600'
+          }`}
+        >
+          {isError ? (
+            <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          ) : (
+            <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2.5"
+                d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+              />
+            </svg>
+          )}
+        </div>
+
+        <h3 className="text-lg sm:text-xl font-black text-slate-900">{popup.title}</h3>
+        <p className="text-sm text-slate-600 mt-2 leading-relaxed">{popup.message}</p>
+
+        <div className="mt-6 flex items-center justify-center gap-3">
+          {isConfirm && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm"
+            >
+              Batal
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              if (popup.onConfirm) popup.onConfirm();
+              else onClose();
+            }}
+            className={`flex-1 py-3 px-5 rounded-xl font-bold text-sm text-white shadow-md ${
+              isError || isConfirm
+                ? 'bg-red-600 hover:bg-red-700'
+                : 'bg-blue-600 hover:bg-blue-700'
+            }`}
+          >
+            {isConfirm ? 'Ya, Kosongkan' : 'Mengerti'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+});
 
 const SectionTitle: React.FC<{ number: string; title: string }> = React.memo(({ number, title }) => (
   <h3 className="text-lg font-bold text-slate-800 mb-5 flex items-center border-b border-slate-100 pb-3">
