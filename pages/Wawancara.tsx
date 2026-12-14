@@ -517,7 +517,7 @@ const Wawancara: React.FC = () => {
   const goToStep = (next: number) => {
     if (next > step && !validateStep(step)) return;
     setStep(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -583,7 +583,7 @@ const Wawancara: React.FC = () => {
           tanggalWawancara: res.tanggalWawancara,
           batasRegistrasi: res.batasRegistrasi,
         });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
       } else {
         showPopup(
           'Gagal Menyimpan Wawancara',
@@ -626,22 +626,22 @@ const Wawancara: React.FC = () => {
 
   if (successResult) {
     return (
-      <div className="py-16 bg-slate-50 min-h-screen flex items-center">
+      <div className="py-10 sm:py-16 bg-slate-50 min-h-screen flex items-center">
         <div className="container mx-auto px-4 max-w-xl">
           <div className="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100">
-            <div className="bg-amber-500 p-10 text-center text-slate-950">
+            <div className="bg-amber-500 p-8 sm:p-10 text-center text-slate-950">
               <div className="w-20 h-20 bg-white/40 rounded-full flex items-center justify-center mx-auto mb-5">
                 <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <h2 className="text-3xl font-black mb-1">Tes Wawancara Selesai!</h2>
-              <p className="font-semibold text-slate-900/80">
+              <h2 className="text-2xl sm:text-3xl font-black mb-1">Tes Wawancara Selesai!</h2>
+              <p className="font-semibold text-slate-900/80 text-sm sm:text-base">
                 Data wawancara SPMB {TAHUN_AJARAN} telah tersimpan.
               </p>
             </div>
 
-            <div className="p-8 md:p-10 text-center space-y-6">
+            <div className="p-6 sm:p-10 text-center space-y-6">
               <div className="bg-slate-50 p-6 rounded-3xl border-2 border-dashed border-slate-200">
                 <p className="text-[10px] text-slate-400 font-black uppercase tracking-[0.2em] mb-1">
                   Nomor Pendaftaran
@@ -687,7 +687,7 @@ const Wawancara: React.FC = () => {
   }
 
   return (
-    <div className="py-8 md:py-12 bg-slate-50 min-h-screen relative">
+    <div className="py-5 sm:py-8 md:py-12 bg-slate-50 min-h-screen relative">
       <WawancaraPopupModal
         popup={popup}
         onClose={() => setPopup((p) => ({ ...p, open: false }))}
@@ -695,7 +695,7 @@ const Wawancara: React.FC = () => {
 
       {loading && (
         <div className="fixed inset-0 z-[100] bg-slate-900/80 flex items-center justify-center p-4">
-          <div className="bg-white rounded-[2.5rem] p-10 max-w-sm w-full text-center shadow-2xl">
+          <div className="bg-white rounded-[2.5rem] p-8 sm:p-10 max-w-sm w-full text-center shadow-2xl">
             <div className="w-20 h-20 border-4 border-amber-100 border-t-amber-500 rounded-full animate-spin mx-auto mb-6" />
             <h3 className="text-xl font-black text-slate-800 mb-2">Menyimpan Data</h3>
             <p className="text-slate-500 text-sm font-medium">
@@ -705,28 +705,30 @@ const Wawancara: React.FC = () => {
         </div>
       )}
 
-      <div className="container mx-auto px-4 max-w-3xl">
-        <div className="flex items-center justify-between gap-3 mb-5">
+      <div className="container mx-auto px-3 sm:px-4 max-w-3xl">
+        <div className="flex items-center justify-between gap-3 mb-4 sm:mb-5">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-xs"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 bg-white border border-slate-200 px-3.5 sm:px-4 py-2 rounded-xl shadow-xs"
           >
             <span>←</span> Beranda
           </Link>
         </div>
 
         <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
-          <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 px-6 sm:px-10 py-8 sm:py-10 text-white border-b-4 border-amber-500">
-            <div className="inline-block px-3 py-1 bg-amber-500 text-slate-950 rounded-lg text-xs font-black uppercase tracking-widest mb-3">
+          <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 px-5 sm:px-10 py-6 sm:py-10 text-white border-b-4 border-amber-500">
+            <div className="inline-block px-3 py-1 bg-amber-500 text-slate-950 rounded-lg text-xs font-black uppercase tracking-widest mb-2.5">
               Tahap Seleksi
             </div>
-            <h2 className="text-2xl md:text-3xl font-black">TES WAWANCARA SPMB {TAHUN_AJARAN}</h2>
-            <p className="text-slate-300 mt-2 text-sm">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-black">
+              TES WAWANCARA SPMB {TAHUN_AJARAN}
+            </h2>
+            <p className="text-slate-300 mt-1.5 sm:mt-2 text-xs sm:text-sm">
               SMK Dwija Praja Kota Pekalongan — Tanda{' '}
               <span className="text-red-400 font-bold">*</span> menunjukkan pertanyaan yang wajib diisi.
             </p>
 
-            <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700">
+            <div className="mt-5 sm:mt-6 p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700">
               <label
                 htmlFor="nomorPendaftaran"
                 className="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2"
@@ -739,6 +741,7 @@ const Wawancara: React.FC = () => {
                   id="nomorPendaftaran"
                   name="nomorPendaftaran"
                   type="text"
+                  inputMode="numeric"
                   defaultValue=""
                   onChange={(e) => {
                     const val = e.target.value;
@@ -759,13 +762,13 @@ const Wawancara: React.FC = () => {
                   }}
                   placeholder="Tulis angkanya saja, contoh: 250"
                   required
-                  className="flex-1 px-4 py-3 rounded-xl bg-white text-slate-900 font-bold placeholder:font-normal placeholder:text-slate-400 focus:ring-4 focus:ring-amber-400/30 outline-none"
+                  className="flex-1 px-4 py-3 rounded-xl bg-white text-slate-900 text-base sm:text-sm font-bold placeholder:font-normal placeholder:text-slate-400 focus:ring-4 focus:ring-amber-400/30 outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleCekSiswa}
                   disabled={checkingSiswa}
-                  className="px-6 py-3 bg-amber-500 text-slate-950 rounded-xl font-black hover:bg-amber-400 shadow-md disabled:opacity-60 flex items-center justify-center gap-2 shrink-0"
+                  className="w-full sm:w-auto px-6 py-3 bg-amber-500 text-slate-950 rounded-xl font-black hover:bg-amber-400 shadow-md disabled:opacity-60 flex items-center justify-center gap-2 shrink-0"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -778,7 +781,7 @@ const Wawancara: React.FC = () => {
                   {checkingSiswa ? 'Mencari...' : 'Cek Siswa'}
                 </button>
               </div>
-              <p className="text-xs text-slate-300 mt-2">
+              <p className="text-xs text-slate-300 mt-2 leading-relaxed">
                 Tulis angkanya saja (cth No.Pend 250/XX ditulis: <strong>250</strong>), lalu klik{' '}
                 <strong>Cek Siswa</strong> untuk memastikan nama cocok.
               </p>
@@ -808,7 +811,7 @@ const Wawancara: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-slate-50 border-b border-slate-200/80 px-6 sm:px-10 py-5">
+          <div className="bg-slate-50 border-b border-slate-200/80 px-4 sm:px-10 py-4 sm:py-5">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-extrabold uppercase tracking-wider text-amber-600">
                 Tahap {step} dari 4
@@ -817,7 +820,7 @@ const Wawancara: React.FC = () => {
                 {stats.percent}% ({stats.filled}/{stats.total} isian)
               </span>
             </div>
-            <div className="w-full bg-slate-200/80 h-2 rounded-full overflow-hidden mb-4">
+            <div className="w-full bg-slate-200/80 h-2 rounded-full overflow-hidden mb-3.5 sm:mb-4">
               <div
                 className={`h-full transition-all duration-200 ${
                   stats.percent === 100 ? 'bg-emerald-500' : 'bg-amber-500'
@@ -825,7 +828,7 @@ const Wawancara: React.FC = () => {
                 style={{ width: `${stats.percent}%` }}
               />
             </div>
-            <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[
                 { num: 1, title: '1. Kependudukan' },
                 { num: 2, title: '2. Orang Tua' },
@@ -839,7 +842,7 @@ const Wawancara: React.FC = () => {
                     key={item.num}
                     type="button"
                     onClick={() => goToStep(item.num)}
-                    className={`py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold border truncate ${
+                    className={`py-2.5 px-2 rounded-xl text-xs font-bold border text-center leading-tight ${
                       active
                         ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-xs'
                         : passed
@@ -854,15 +857,16 @@ const Wawancara: React.FC = () => {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-6 sm:p-8 md:p-11">
+          <form onSubmit={handleSubmit} className="p-5 sm:p-8 md:p-11">
             {step === 1 && (
               <div className="space-y-6">
                 <SectionTitle number="01" title="DATA CALON SISWA BARU" />
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
                   <FastInput
                     label="Nomor Induk Kependudukan (NIK)"
                     name="nik"
+                    type="tel"
                     formRef={formRef}
                     onFieldPresenceChange={syncProgress}
                     placeholder="16 digit angka NIK"
@@ -879,6 +883,7 @@ const Wawancara: React.FC = () => {
                   <FastInput
                     label="NISN (Nomor Induk Siswa Nasional)"
                     name="nisn"
+                    type="tel"
                     formRef={formRef}
                     placeholder="10 digit angka NISN"
                     digitsOnly
@@ -900,7 +905,7 @@ const Wawancara: React.FC = () => {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-end">
                   <FastSelect
                     label="Kewarga Negaraan"
                     name="kewarganegaraan"
@@ -917,7 +922,7 @@ const Wawancara: React.FC = () => {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-end">
                   <FastSelect
                     label="Tempat Tinggal"
                     name="tempatTinggal"
@@ -934,7 +939,7 @@ const Wawancara: React.FC = () => {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
                   <FastSelect
                     label="Anak keberapa"
                     name="anakKe"
@@ -972,9 +977,9 @@ const Wawancara: React.FC = () => {
 
             {step === 2 && (
               <div className="space-y-8">
-                <section className="p-5 sm:p-6 rounded-2xl border border-sky-200 bg-sky-50/50">
+                <section className="p-4 sm:p-6 rounded-2xl border border-sky-200 bg-sky-50/50">
                   <SectionTitle number="02" title="Data Ayah Kandung" />
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-end">
                     <FastSelect
                       label="Keberadaan Ayah"
                       name="keberadaanAyah"
@@ -1015,9 +1020,9 @@ const Wawancara: React.FC = () => {
                   </div>
                 </section>
 
-                <section className="p-5 sm:p-6 rounded-2xl border border-pink-200 bg-pink-50/50">
+                <section className="p-4 sm:p-6 rounded-2xl border border-pink-200 bg-pink-50/50">
                   <SectionTitle number="03" title="Data Ibu Kandung" />
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-end">
                     <FastSelect
                       label="Keberadaan Ibu"
                       name="keberadaanIbu"
@@ -1058,7 +1063,7 @@ const Wawancara: React.FC = () => {
                   </div>
                 </section>
 
-                <section className="p-5 sm:p-6 rounded-2xl border border-slate-200 bg-slate-50">
+                <section className="p-4 sm:p-6 rounded-2xl border border-slate-200 bg-slate-50">
                   <SectionTitle number="04" title="Sumber Pembiayaan & Data Wali" />
                   <div className="mb-4">
                     <FastSelect
@@ -1074,7 +1079,7 @@ const Wawancara: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-4 items-end">
                     <FastInput
                       label="Nama Wali"
                       name="namaWali"
@@ -1142,7 +1147,7 @@ const Wawancara: React.FC = () => {
               <div className="space-y-8">
                 <section>
                   <SectionTitle number="05" title="Program Bantuan Pemerintah" />
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-end">
                     <FastSelect
                       label="Penerima KKS (Kartu Keluarga Sejahtera)"
                       name="penerimaKKS"
@@ -1199,7 +1204,7 @@ const Wawancara: React.FC = () => {
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleEkskul(item)}
-                            className="w-4 h-4 text-blue-600 rounded border-slate-300"
+                            className="w-4 h-4 text-blue-600 rounded border-slate-300 shrink-0"
                           />
                           <span className="text-sm">{item}</span>
                         </label>
@@ -1238,7 +1243,7 @@ const Wawancara: React.FC = () => {
                     onFieldPresenceChange={syncProgress}
                   />
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-end">
                     <FastSelect
                       label="Jarak tempat tinggal ke sekolah"
                       name="jarakSekolah"
@@ -1407,7 +1412,7 @@ const WawancaraPopupModal: React.FC<{
 });
 
 const SectionTitle: React.FC<{ number: string; title: string }> = React.memo(({ number, title }) => (
-  <h3 className="text-lg font-bold text-slate-800 mb-5 flex items-center border-b border-slate-100 pb-3">
+  <h3 className="text-base sm:text-lg font-bold text-slate-800 mb-5 flex items-center border-b border-slate-100 pb-3">
     <span className="w-8 h-8 bg-amber-100 text-amber-800 rounded-lg flex items-center justify-center mr-3 text-sm font-bold shrink-0">
       {number}
     </span>
