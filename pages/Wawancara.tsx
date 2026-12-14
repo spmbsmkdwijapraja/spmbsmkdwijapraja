@@ -570,7 +570,14 @@ const Wawancara: React.FC = () => {
     );
   }
 
-  const progressPercent = step * 25;
+  // Ganti baris `const progressPercent = step * 25;` di Wawancara.tsx dengan:
+  const isStage4Filled = Boolean(
+    formRef.current.petugasWawancara &&
+      formRef.current.motivasiSekolah &&
+      formRef.current.butaWarna
+  );
+  const progressPercent =
+    step < 4 ? (step - 1) * 25 : isStage4Filled ? 100 : 85;
 
   return (
     <div className="py-8 md:py-12 bg-slate-50 min-h-screen relative">
