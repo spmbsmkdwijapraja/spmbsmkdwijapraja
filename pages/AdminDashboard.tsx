@@ -165,11 +165,8 @@ const AdminDashboard: React.FC = () => {
     [mundurList]
   );
 
-  // Statistik Ringkas (Total, Gender L/P, Wawancara, AFIRMASI, DU, MUNDUR, Jurusan)
+  // Statistik Ringkas (Total, Gender L/P, Wawancara, AFIRMASI, DU, MUNDUR)
   const stats = useMemo(() => {
-    const hitungJurusan = (kode: string) =>
-      pendaftarList.filter((p) => (p.pilihanJurusan1 || '').toUpperCase().includes(kode)).length;
-
     const isLaki = (jk: string) => (jk || '').toLowerCase().includes('laki');
     const isPerempuan = (jk: string) => (jk || '').toLowerCase().includes('perempuan');
 
@@ -191,12 +188,58 @@ const AdminDashboard: React.FC = () => {
       mundur: mundurList.length,
       mundurL: mundurList.filter((i) => isLaki(i.jenisKelamin)).length,
       mundurP: mundurList.filter((i) => isPerempuan(i.jenisKelamin)).length,
-      dkv: hitungJurusan('DKV'),
-      tkl: hitungJurusan('TKL'),
-      tpfl: hitungJurusan('TPFL'),
-      to: hitungJurusan('TO'),
     };
   }, [pendaftarList, wawancaraByRegMap, afirmasiList, duList, mundurList]);
+
+  // Rincian Laki-laki & Perempuan per Jurusan (Pilihan 1)
+  const genderJurusanStats = useMemo(() => {
+    const daftarKodeJurusan = ['DKV', 'TKL', 'TPFL', 'TO'];
+    const isLaki = (jk: string) => (jk || '').toLowerCase().includes('laki');
+    const isPerempuan = (jk: string) => (jk || '').toLowerCase().includes('perempuan');
+
+    const deteksiKode = (jurusanRaw: string) => {
+      const upper = (jurusanRaw || '').toUpperCase().trim();
+      if (!upper) return 'LAINNYA';
+      for (const kode of daftarKodeJurusan) {
+        if (upper.includes(kode)) return kode;
+      }
+      return upper;
+    };
+
+    const perJurusanMap: Record<
+      string,
+      { kode: string; total: number; laki: number; perempuan: number }
+    > = {
+      DKV: { kode: 'DKV', total: 0, laki: 0, perempuan: 0 },
+      TKL: { kode: 'TKL', total: 0, laki: 0, perempuan: 0 },
+      TPFL: { kode: 'TPFL', total: 0, laki: 0, perempuan: 0 },
+      TO: { kode: 'TO', total: 0, laki: 0, perempuan: 0 },
+    };
+
+    pendaftarList.forEach((p) => {
+      const kode = deteksiKode(p.pilihanJurusan1);
+      if (!perJurusanMap[kode]) {
+        perJurusanMap[kode] = { kode, total: 0, laki: 0, perempuan: 0 };
+      }
+      perJurusanMap[kode].total += 1;
+      if (isLaki(p.jenisKelamin)) perJurusanMap[kode].laki += 1;
+      if (isPerempuan(p.jenisKelamin)) perJurusanMap[kode].perempuan += 1;
+    });
+
+    const semuaJurusan = Object.values(perJurusanMap);
+    const jurusanLaki = semuaJurusan
+      .filter((j) => j.laki > 0)
+      .sort((a, b) => b.laki - a.laki);
+    const jurusanPerempuan = semuaJurusan
+      .filter((j) => j.perempuan > 0)
+      .sort((a, b) => b.perempuan - a.perempuan);
+
+    return {
+      perJurusanMap,
+      jurusanLaki,
+      jurusanPerempuan,
+    };
+  }, [pendaftarList]);
 
   // Rekap Sumber Informasi Pendaftaran (Total + Rincian Laki-laki & Perempuan)
   const sumberInfoStats = useMemo(() => {
@@ -243,6 +286,12 @@ const AdminDashboard: React.FC = () => {
   const handleOpenModal = (target: StatusTargetType) => {
     setModalTarget(target);
     setInputNomorDaftar('');
+  };
+
+  const handleFilterGenderJurusan = (gender: string, kodeJurusan: string) => {
+    setActiveTab('pendaftaran');
+    setFilterGender(gender);
+    setFilterJurusan(kodeJurusan);
   };
 
   const handleSubmitStatus = async (e: React.FormEvent) => {
@@ -489,7 +538,7 @@ const AdminDashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Kartu Statistik Utama (Total, Laki-laki, Perempuan, Wawancara, AFIRMASI, DU, MUNDUR) */}
+        {/* Kartu Statistik Utama */}
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3.5">
           <StatCard label="Total Pendaftar" value={stats.total} accent="bg-blue-600 text-white" />
           <StatCard label="Laki-laki" value={stats.lakiLaki} accent="bg-sky-700 text-white" />
@@ -519,17 +568,110 @@ const AdminDashboard: React.FC = () => {
           />
         </div>
 
-        {/* Peminat Jurusan + Rekap Sumber Informasi Pendaftaran */}
+        {/* Rincian Laki-laki & Perempuan Berdasarkan Jurusan */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {/* Laki-laki Jurusan Apa Saja & Jumlah Berapa */}
+          <div className="bg-white rounded-3xl p-5 shadow-sm border border-sky-200">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <div className="text-[11px] font-black uppercase tracking-wider text-sky-700">
+                  Sebaran Jurusan Laki-laki
+                </div>
+                <h2 className="text-base font-black text-slate-900">
+                  Total Laki-laki: {stats.lakiLaki} Siswa
+                </h2>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-black">
+                {genderJurusanStats.jurusanLaki.length} Jurusan
+              </span>
+            </div>
+
+            {genderJurusanStats.jurusanLaki.length === 0 ? (
+              <p className="text-xs text-slate-400">Belum ada pendaftar Laki-laki.</p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {genderJurusanStats.jurusanLaki.map((item) => (
+                  <button
+                    key={item.kode}
+                    type="button"
+                    onClick={() => handleFilterGenderJurusan('Laki-laki', item.kode)}
+                    className="text-left p-3 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200/80 transition"
+                    title={`Filter Laki-laki jurusan ${item.kode}`}
+                  >
+                    <div className="text-[11px] font-black text-sky-800">{item.kode}</div>
+                    <div className="text-xl font-black text-slate-900 mt-0.5">
+                      {item.laki}{' '}
+                      <span className="text-[11px] font-bold text-slate-500">siswa</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Perempuan Berapa & Jurusan Apa Saja */}
+          <div className="bg-white rounded-3xl p-5 shadow-sm border border-pink-200">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <div className="text-[11px] font-black uppercase tracking-wider text-pink-600">
+                  Sebaran Jurusan Perempuan
+                </div>
+                <h2 className="text-base font-black text-slate-900">
+                  Total Perempuan: {stats.perempuan} Siswa
+                </h2>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-pink-100 text-pink-800 text-xs font-black">
+                {genderJurusanStats.jurusanPerempuan.length} Jurusan
+              </span>
+            </div>
+
+            {genderJurusanStats.jurusanPerempuan.length === 0 ? (
+              <p className="text-xs text-slate-400">Belum ada pendaftar Perempuan.</p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {genderJurusanStats.jurusanPerempuan.map((item) => (
+                  <button
+                    key={item.kode}
+                    type="button"
+                    onClick={() => handleFilterGenderJurusan('Perempuan', item.kode)}
+                    className="text-left p-3 rounded-2xl bg-pink-50 hover:bg-pink-100 border border-pink-200/80 transition"
+                    title={`Filter Perempuan jurusan ${item.kode}`}
+                  >
+                    <div className="text-[11px] font-black text-pink-700">{item.kode}</div>
+                    <div className="text-xl font-black text-slate-900 mt-0.5">
+                      {item.perempuan}{' '}
+                      <span className="text-[11px] font-bold text-slate-500">siswa</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Peminat Jurusan (dengan L & P) + Rekap Sumber Informasi Pendaftaran */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className="lg:col-span-5 bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
             <h2 className="text-xs font-black uppercase tracking-wider text-slate-800 mb-3.5">
               Peminat Jurusan (Pilihan 1)
             </h2>
             <div className="grid grid-cols-2 gap-3">
-              <StatCard label="Peminat DKV" value={stats.dkv} accent="bg-slate-50 text-slate-900" />
-              <StatCard label="Peminat TKL" value={stats.tkl} accent="bg-slate-50 text-slate-900" />
-              <StatCard label="Peminat TPFL" value={stats.tpfl} accent="bg-slate-50 text-slate-900" />
-              <StatCard label="Peminat TO" value={stats.to} accent="bg-slate-50 text-slate-900" />
+              {(['DKV', 'TKL', 'TPFL', 'TO'] as const).map((kode) => {
+                const detail = genderJurusanStats.perJurusanMap[kode] || {
+                  total: 0,
+                  laki: 0,
+                  perempuan: 0,
+                };
+                return (
+                  <StatCard
+                    key={kode}
+                    label={`Peminat ${kode}`}
+                    value={detail.total}
+                    subLabel={`L: ${detail.laki} • P: ${detail.perempuan}`}
+                    accent="bg-slate-50 text-slate-900"
+                  />
+                );
+              })}
             </div>
           </div>
 
@@ -622,6 +764,20 @@ const AdminDashboard: React.FC = () => {
                 <option value="TPFL">TPFL</option>
                 <option value="TO">TO</option>
               </select>
+            )}
+
+            {(filterGender !== 'SEMUA' || filterJurusan !== 'SEMUA' || searchQuery) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFilterGender('SEMUA');
+                  setFilterJurusan('SEMUA');
+                  setSearchQuery('');
+                }}
+                className="px-3 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition"
+              >
+                Reset Filter
+              </button>
             )}
 
             <input
