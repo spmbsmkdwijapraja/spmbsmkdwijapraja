@@ -194,6 +194,7 @@ const AdminDashboard: React.FC = () => {
   };
 
   const handleLogout = () => {
+    localStorage.removeItem('admin_session');
     localStorage.removeItem('isAdmin');
     localStorage.removeItem('spmb_admin');
     sessionStorage.clear();
