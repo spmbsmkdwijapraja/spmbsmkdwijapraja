@@ -5,6 +5,9 @@ const CONFIG = {
   SPREADSHEET_ID: '10zz1-o3W-KNZHDp-DiJugVUu4G2gxxF-GnQgWqj5p7s',
   SHEET_PENDAFTARAN: 'PENDAFTARAN',
   SHEET_WAWANCARA: 'WAWANCARA',
+  SHEET_AFIRMASI: 'AFIRMASI',
+  SHEET_DU: 'DU',
+  SHEET_MUNDUR: 'MUNDUR',
   HEADER_ROW: 1,
   FIRST_DATA_ROW: 2,
 
@@ -29,6 +32,9 @@ const CONFIG = {
 const SPREADSHEET_ID = CONFIG.SPREADSHEET_ID;
 const SHEET_PENDAFTARAN = CONFIG.SHEET_PENDAFTARAN;
 const SHEET_WAWANCARA = CONFIG.SHEET_WAWANCARA;
+const SHEET_AFIRMASI = CONFIG.SHEET_AFIRMASI;
+const SHEET_DU = CONFIG.SHEET_DU;
+const SHEET_MUNDUR = CONFIG.SHEET_MUNDUR;
 const TEMPLATE_PENDAFTARAN_ID = CONFIG.TEMPLATE_PENDAFTARAN_ID;
 const TEMPLATE_WAWANCARA_ID = CONFIG.TEMPLATE_WAWANCARA_ID;
 const FOLDER_BUKTI_PENDAFTARAN = CONFIG.FOLDER_BUKTI_PENDAFTARAN;
@@ -271,7 +277,7 @@ function findNextEmptyRowByCol(sheet, colIndex) {
   const maxRows = Math.max(sheet.getLastRow(), 1);
   const colValues = sheet.getRange(1, colIndex, maxRows, 1).getValues();
   for (let r = colValues.length - 1; r >= 1; r--) {
-    if (colValues[r][0] !== "" && colValues[r][0] !== null) {
+    if (colValues[r][0] !== "" && colValues[r][0] !== null && String(colValues[r][0]).trim() !== "") {
       return r + 2;
     }
   }
@@ -758,6 +764,9 @@ function doGet(e) {
   const action = e && e.parameter ? e.parameter.action : '';
   if (action === 'list') return getRegistrations();
   if (action === 'list_wawancara') return getWawancaraList();
+  if (action === 'list_afirmasi') return getStatusSheetList(SHEET_AFIRMASI);
+  if (action === 'list_du') return getStatusSheetList(SHEET_DU);
+  if (action === 'list_mundur') return getStatusSheetList(SHEET_MUNDUR);
   if (action === 'lookup') return handleLookup(e.parameter.q || '');
   return responseSuccess({
     status: 'SPMB Backend Active (Instant PDF Mode)',
@@ -775,6 +784,10 @@ function doPost(e) {
     if (action === 'list') return getRegistrations();
     if (action === 'wawancara') return handleWawancara(payload);
     if (action === 'list_wawancara') return getWawancaraList();
+    if (action === 'list_afirmasi') return getStatusSheetList(SHEET_AFIRMASI);
+    if (action === 'list_du') return getStatusSheetList(SHEET_DU);
+    if (action === 'list_mundur') return getStatusSheetList(SHEET_MUNDUR);
+    if (action === 'add_status_sheet') return handleAddToStatusSheet(payload);
     if (action === 'lookup') return handleLookup(payload && payload.query ? payload.query : '');
 
     return responseSuccess({ message: 'Action not found' });
@@ -1265,6 +1278,166 @@ function getRegistrations() {
   }
 
   return responseSuccess({ list });
+}
+
+// ============================================================================
+// ENDPOINT STATUS KHUSUS: AFIRMASI, DU (DAFTAR ULANG), & MUNDUR
+// ============================================================================
+function buildPendaftaranLookupMap_(ss) {
+  const regSheet = ss.getSheetByName(SHEET_PENDAFTARAN);
+  const map = {};
+  if (!regSheet || regSheet.getLastRow() <= 1) return map;
+
+  const data = regSheet.getDataRange().getDisplayValues();
+  for (let i = 1; i < data.length; i++) {
+    const r = data[i];
+    if (!r[6]) continue;
+    const seqInt = extractRegSequenceInt(r[4] || r[5]);
+    if (seqInt === null) continue;
+    const seq3 = formatSeqThreeDigits(seqInt);
+    map[seq3] = {
+      noUrut: seq3,
+      nomorPendaftaran: (r[38] || (seq3 + "/" + getKodeJurusan(r[24]))).toString().trim(),
+      nama: (r[6] || "").toString().trim(),
+      jenisKelamin: (r[7] || "").toString().trim(),
+      tempatLahir: (r[8] || "").toString().trim(),
+      tanggalLahir: (r[10] || r[9] || "").toString().trim(),
+      agama: (r[11] || "").toString().trim(),
+      alamat: (r[12] || "").toString().trim(),
+      rt: (r[13] || "").toString().trim(),
+      rw: (r[14] || "").toString().trim(),
+      desa: (r[16] || "").toString().trim(),
+      kecamatan: (r[17] || "").toString().trim(),
+      kabKota: (r[18] || "").toString().trim(),
+      asalSekolah: (r[21] || "").toString().trim(),
+      teleponSiswa: (r[22] || "").toString().trim(),
+      tahunLulus: (r[23] || "").toString().trim(),
+      jurusan: (r[24] || "").toString().trim(),
+      pilihanKe2: (r[25] || "").toString().trim(),
+      teleponOrtu: (r[28] || "").toString().trim()
+    };
+  }
+  return map;
+}
+
+function getStatusSheetList(sheetName) {
+  const allowed = [SHEET_AFIRMASI, SHEET_DU, SHEET_MUNDUR];
+  if (allowed.indexOf(sheetName) === -1) {
+    return responseError('Nama sheet status tidak valid.');
+  }
+
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName(sheetName);
+  if (!sheet || sheet.getLastRow() <= 1) {
+    return responseSuccess({ list: [] });
+  }
+
+  const regMap = buildPendaftaranLookupMap_(ss);
+  const data = sheet.getDataRange().getDisplayValues();
+  const list = [];
+
+  for (let i = 1; i < data.length; i++) {
+    const row = data[i];
+    const seqInt = extractRegSequenceInt(row[1]);
+    if (seqInt === null) continue; // Lewati baris kosong sisa ArrayFormula
+
+    const seq3 = formatSeqThreeDigits(seqInt);
+    const fallback = regMap[seq3] || {};
+
+    const cleanVal = function (cellVal, fallbackVal) {
+      const v = (cellVal || "").toString().trim();
+      if (!v || v === "#N/A" || v === "#REF!" || v === "#ERROR!") {
+        return fallbackVal || "";
+      }
+      return v;
+    };
+
+    list.push({
+      id: i + 1,
+      timestamp: (row[0] || "").toString().trim(),
+      noUrut: seq3,
+      nama: cleanVal(row[2], fallback.nama),
+      jenisKelamin: cleanVal(row[3], fallback.jenisKelamin),
+      tempatLahir: cleanVal(row[4], fallback.tempatLahir),
+      tanggalLahir: cleanVal(row[6] || row[5], fallback.tanggalLahir),
+      agama: cleanVal(row[7], fallback.agama),
+      alamat: cleanVal(row[8], fallback.alamat),
+      rt: cleanVal(row[9], fallback.rt),
+      rw: cleanVal(row[10], fallback.rw),
+      desa: cleanVal(row[11], fallback.desa),
+      kecamatan: cleanVal(row[12], fallback.kecamatan),
+      kabKota: cleanVal(row[13], fallback.kabKota),
+      asalSekolah: cleanVal(row[15], fallback.asalSekolah),
+      teleponSiswa: cleanVal(row[16], fallback.teleponSiswa),
+      tahunLulus: cleanVal(row[17], fallback.tahunLulus),
+      jurusan: cleanVal(row[18], fallback.jurusan),
+      pilihanKe2: cleanVal(row[19], fallback.pilihanKe2),
+      tanggalDaftar: cleanVal(row[20], ""),
+      batasReg: cleanVal(row[21], ""),
+      nomorPendaftaran: cleanVal(row[22], fallback.nomorPendaftaran || seq3),
+      teleponOrtu: sheetName === SHEET_DU ? cleanVal(row[23], fallback.teleponOrtu) : "",
+      nisn: sheetName === SHEET_DU ? cleanVal(row[25], "") : "",
+      nik: sheetName === SHEET_DU ? cleanVal(row[26], "") : ""
+    });
+  }
+
+  return responseSuccess({ list });
+}
+
+function handleAddToStatusSheet(payload) {
+  const lock = LockService.getScriptLock();
+  lock.tryLock(20000);
+
+  try {
+    const targetSheet = ((payload && payload.targetSheet) || "").toString().trim().toUpperCase();
+    const inputNomor = ((payload && payload.nomorPendaftaran) || "").toString().trim();
+
+    if ([SHEET_AFIRMASI, SHEET_DU, SHEET_MUNDUR].indexOf(targetSheet) === -1) {
+      return responseError('Target sheet harus AFIRMASI, DU, atau MUNDUR.');
+    }
+    if (!inputNomor) {
+      return responseError('Nomor pendaftaran wajib diisi.');
+    }
+
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const student = findStudentByQuery(ss, inputNomor);
+    if (!student || !student.noUrut) {
+      return responseError('Nomor pendaftaran "' + inputNomor + '" tidak ditemukan di sheet PENDAFTARAN.');
+    }
+
+    const dstSheet = ss.getSheetByName(targetSheet);
+    if (!dstSheet) {
+      return responseError('Sheet ' + targetSheet + ' tidak ditemukan.');
+    }
+
+    const targetSeqInt = extractRegSequenceInt(student.noUrut);
+    const dstLastRow = dstSheet.getLastRow();
+    if (dstLastRow >= CONFIG.FIRST_DATA_ROW) {
+      const existingColB = dstSheet.getRange(CONFIG.FIRST_DATA_ROW, 2, dstLastRow - CONFIG.HEADER_ROW, 1).getDisplayValues();
+      for (let i = 0; i < existingColB.length; i++) {
+        const existingSeqInt = extractRegSequenceInt(existingColB[i][0]);
+        if (existingSeqInt !== null && existingSeqInt === targetSeqInt) {
+          return responseError(
+            'Siswa ' + student.nama + ' (' + student.nomorPendaftaran + ') sudah terdaftar di sheet ' + targetSheet + '.'
+          );
+        }
+      }
+    }
+
+    // Tulis HANYA Kolom A (Timestamp) dan Kolom B (Nomor Urut 3 Digit sebagai teks '@')
+    // Kolom C..AA akan otomatis terisi oleh rumus ARRAYFORMULA + VLOOKUP bawaan sheet!
+    const targetRow = findNextEmptyRowByCol(dstSheet, 2);
+    dstSheet.getRange(targetRow, 1).setValue(new Date());
+    dstSheet.getRange(targetRow, 2).setNumberFormat('@').setValue(student.noUrut);
+    SpreadsheetApp.flush();
+
+    return responseSuccess({
+      message: 'Berhasil menambahkan ' + student.nama + ' (' + student.nomorPendaftaran + ') ke sheet ' + targetSheet + '.',
+      student: student
+    });
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // ============================================================================
