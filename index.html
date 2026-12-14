@@ -1,70 +1,1572 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPMB SMK Dwija Praja Kota Pekalongan</title>
-    <link rel="icon" type="image/jpeg" href="https://lh3.googleusercontent.com/d/1AGONAcojSECaZa88reEkEuBi9SB6w1bA=w128" />
-    
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Plus Jakarta Sans', 'sans-serif'],
-                    },
-                    animation: {
-                        fadeIn: 'fadeIn 0.5s ease-out forwards',
-                        scaleIn: 'scaleIn 0.3s ease-out forwards',
-                    },
-                    keyframes: {
-                        fadeIn: {
-                            '0%': { opacity: '0', transform: 'translateY(10px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        },
-                        scaleIn: {
-                            '0%': { opacity: '0', transform: 'scale(0.95)' },
-                            '100%': { opacity: '1', transform: 'scale(1)' },
-                        },
-                    },
-                },
-            },
-        }
-    </script>
-    
-    <style>
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPMB SMK Dwija Praja Kota Pekalongan</title>
 
-    <script type="importmap">
-    {
-      "imports": {
-        "react": "https://esm.sh/react@19.0.0",
-        "react-dom": "https://esm.sh/react-dom@19.0.0",
-        "react-dom/client": "https://esm.sh/react-dom@19.0.0/client",
-        "react-router-dom": "https://esm.sh/react-router-dom@7.1.3?deps=react@19.0.0,react-dom@19.0.0"
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome 6 & SweetAlert2 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            }
+          }
+        }
       }
     }
-    </script>
+  </script>
+
+  <style>
+    body {
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+    }
+
+    .form-input {
+      width: 100%;
+      border-radius: 0.75rem;
+      border: 1.5px solid #cbd5e1;
+      background-color: #ffffff;
+      padding: 0.68rem 0.95rem;
+      font-size: 0.925rem;
+      color: #0f172a;
+      transition: all 0.2s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.12);
+    }
+
+    .form-input:disabled, .form-input[readonly] {
+      background-color: #f8fafc;
+      color: #64748b;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 0.4rem;
+    }
+
+    .req-star {
+      color: #ef4444;
+      margin-left: 2px;
+    }
+
+    /* Visual Radio / Checkbox Cards */
+    .choice-card input:checked + .choice-box {
+      border-color: #0284c7;
+      background-color: #f0f9ff;
+      box-shadow: 0 4px 14px -2px rgba(2, 132, 199, 0.18);
+    }
+
+    .choice-card input:checked + .choice-box .choice-check {
+      background-color: #0284c7;
+      border-color: #0284c7;
+      color: white;
+    }
+
+    .pill-check input:checked + span {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
+    }
+
+    .step-panel {
+      animation: fadeSlide 0.28s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased">
-    <div id="root"></div>
-    <script type="module" src="/index.tsx"></script>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- HERO HEADER -->
+  <header class="bg-gradient-to-br from-slate-900 via-brand-900 to-slate-900 text-white relative overflow-hidden shadow-xl">
+    <div class="absolute inset-0 opacity-15 pointer-events-none"
+         style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 22px 22px;"></div>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-7 sm:py-9 relative z-10">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 shadow-lg">
+            <i class="fa-solid fa-graduation-cap text-2xl text-sky-300"></i>
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold mb-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Sistem Penerimaan Murid Baru (SPMB)
+            </div>
+            <h1 class="font-display text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight">
+              SMK Dwija Praja Kota Pekalongan
+            </h1>
+            <p class="text-slate-300 text-xs sm:text-sm mt-0.5">
+              Jl. Sriwijaya No. 9 Kota Pekalongan • Portal Pendaftaran & Wawancara Digital
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 self-start md:self-center">
+          <span id="draftBadge" class="hidden items-center gap-1.5 text-xs bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-sky-200">
+            <i class="fa-solid fa-cloud-check text-emerald-400"></i> Draft Tersimpan
+          </span>
+          <button type="button" onclick="resetCurrentForm()" title="Bersihkan Form"
+                  class="text-xs bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-left"></i> Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="mt-6 grid grid-cols-3 gap-2 bg-slate-950/50 p-1.5 rounded-2xl border border-white/10 backdrop-blur-md">
+        <button type="button" id="tabBtn-pendaftaran" onclick="switchMainTab('pendaftaran')"
+                class="tab-btn active-tab py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition bg-white text-slate-900 shadow-md">
+          <i class="fa-solid fa-user-plus text-brand-600"></i>
+          <span>1. Pendaftaran</span>
+        </button>
+        <button type="button" id="tabBtn-wawancara" onclick="switchMainTab('wawancara')"
+                class="tab-btn py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition text-slate-300 hover:text-white hover:bg-white/5">
+          <i class="fa-solid fa-clipboard-question text-emerald-400"></i>
+          <span>2. Wawancara</span>
+        </button>
+        <button type="button" id="tabBtn-cek" onclick="switchMainTab('cek')"
+                class="tab-btn py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition text-slate-300 hover:text-white hover:bg-white/5">
+          <i class="fa-solid fa-file-pdf text-amber-400"></i>
+          <span>Cek & Bukti PDF</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+
+    <!-- =====================================================================
+         SECTION 1: FORM PENDAFTARAN (3-STEP WIZARD)
+    ===================================================================== -->
+    <section id="section-pendaftaran" class="main-section">
+      <!-- Stepper Header -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 mb-6">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-600" id="regStepLabel">Langkah 1 dari 3</span>
+          <span class="text-xs font-semibold text-slate-500" id="regStepPercent">33% Selesai</span>
+        </div>
+        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-4">
+          <div id="regProgressBar" class="bg-gradient-to-r from-brand-500 to-emerald-500 h-full transition-all duration-300" style="width: 33.33%"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <button type="button" onclick="goRegStep(1)" class="reg-step-pill flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-brand-50 text-brand-700 font-semibold text-xs border border-brand-200">
+            <span class="w-5 h-5 rounded-full bg-brand-600 text-white text-[11px] flex items-center justify-center">1</span>
+            <span>Identitas Siswa</span>
+          </button>
+          <button type="button" onclick="goRegStep(2)" class="reg-step-pill flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-slate-50 text-slate-500 font-semibold text-xs border border-transparent">
+            <span class="w-5 h-5 rounded-full bg-slate-300 text-slate-700 text-[11px] flex items-center justify-center">2</span>
+            <span>Alamat & Kontak</span>
+          </button>
+          <button type="button" onclick="goRegStep(3)" class="reg-step-pill flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-slate-50 text-slate-500 font-semibold text-xs border border-transparent">
+            <span class="w-5 h-5 rounded-full bg-slate-300 text-slate-700 text-[11px] flex items-center justify-center">3</span>
+            <span>Sekolah & Jurusan</span>
+          </button>
+        </div>
+      </div>
+
+      <form id="formPendaftaran" onsubmit="submitPendaftaran(event)" novalidate>
+        <!-- STEP 1: IDENTITAS CALON SISWA -->
+        <div id="reg-step-1" class="step-panel bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7 space-y-5">
+          <div class="border-b border-slate-100 pb-4">
+            <h2 class="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-id-card text-brand-600"></i> Identitas Calon Peserta Didik
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">Isi sesuai dengan Ijazah SMP/MTs atau Kartu Keluarga (KK).</p>
+          </div>
+
+          <div>
+            <label class="form-label">Nama Lengkap Calon Siswa <span class="req-star">*</span></label>
+            <input type="text" name="nama" required placeholder="Contoh: AHMAD FAUZAN"
+                   oninput="this.value = this.value.toUpperCase()"
+                   class="form-input font-semibold uppercase tracking-wide" />
+            <p class="text-[11px] text-slate-400 mt-1">Otomatis diformat huruf kapital sesuai standar administrasi sekolah.</p>
+          </div>
+
+          <div>
+            <label class="form-label">Jenis Kelamin <span class="req-star">*</span></label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="choice-card cursor-pointer">
+                <input type="radio" name="jenisKelamin" value="Laki-laki" class="sr-only" required />
+                <div class="choice-box border-2 border-slate-200 rounded-xl p-3.5 flex items-center justify-between transition hover:border-slate-300">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center">
+                      <i class="fa-solid fa-mars text-lg"></i>
+                    </div>
+                    <span class="font-semibold text-sm text-slate-800">Laki-laki</span>
+                  </div>
+                  <span class="choice-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center text-[10px]">
+                    <i class="fa-solid fa-check"></i>
+                  </span>
+                </div>
+              </label>
+
+              <label class="choice-card cursor-pointer">
+                <input type="radio" name="jenisKelamin" value="Perempuan" class="sr-only" required />
+                <div class="choice-box border-2 border-slate-200 rounded-xl p-3.5 flex items-center justify-between transition hover:border-slate-300">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center">
+                      <i class="fa-solid fa-venus text-lg"></i>
+                    </div>
+                    <span class="font-semibold text-sm text-slate-800">Perempuan</span>
+                  </div>
+                  <span class="choice-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center text-[10px]">
+                    <i class="fa-solid fa-check"></i>
+                  </span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="form-label">Tempat Lahir <span class="req-star">*</span></label>
+              <input type="text" name="tempatLahir" required placeholder="Contoh: Pekalongan" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">Tanggal Lahir <span class="req-star">*</span></label>
+              <input type="date" name="tanggalLahir" required class="form-input" />
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label">Agama <span class="req-star">*</span></label>
+            <select name="agama" required class="form-input">
+              <option value="Islam" selected>Islam</option>
+              <option value="Kristen">Kristen</option>
+              <option value="Katolik">Katolik</option>
+              <option value="Hindu">Hindu</option>
+              <option value="Buddha">Buddha</option>
+              <option value="Konghucu">Konghucu</option>
+            </select>
+          </div>
+
+          <div class="pt-3 flex justify-end">
+            <button type="button" onclick="nextRegStep(1)"
+                    class="bg-brand-600 hover:bg-brand-700 text-white font-display font-bold text-sm px-6 py-3 rounded-xl shadow-md shadow-brand-600/20 transition flex items-center gap-2">
+              <span>Lanjut ke Alamat & Kontak</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: ALAMAT & KONTAK ORANG TUA -->
+        <div id="reg-step-2" class="step-panel hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7 space-y-5">
+          <div class="border-b border-slate-100 pb-4">
+            <h2 class="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-map-location-dot text-brand-600"></i> Domisili & Kontak Siswa / Orang Tua
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">Pastikan nomor WhatsApp aktif untuk pengiriman jadwal dan bukti pendaftaran.</p>
+          </div>
+
+          <div>
+            <label class="form-label">Alamat Jalan / Gang / Perumahan <span class="req-star">*</span></label>
+            <input type="text" name="alamat" required placeholder="Contoh: Jl. Sriwijaya Gg. Melati No. 12" class="form-input" />
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="form-label">RT <span class="req-star">*</span></label>
+              <input type="text" name="rT" required placeholder="001" maxlength="3" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">RW <span class="req-star">*</span></label>
+              <input type="text" name="rW" required placeholder="002" maxlength="3" class="form-input" />
+            </div>
+            <div class="col-span-2">
+              <label class="form-label">Nama Dusun / Dukuh</label>
+              <input type="text" name="namaDusun" placeholder="Opsional" class="form-input" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="form-label">Desa / Kelurahan <span class="req-star">*</span></label>
+              <input type="text" name="desa" required placeholder="Contoh: Bendan" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">Kecamatan <span class="req-star">*</span></label>
+              <input type="text" name="kecamatan" required placeholder="Contoh: Pekalongan Barat" class="form-input" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="form-label">Kabupaten / Kota <span class="req-star">*</span></label>
+              <input type="text" name="kabupatenKota" required value="Kota Pekalongan" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">Provinsi <span class="req-star">*</span></label>
+              <input type="text" name="provinsi" required value="Jawa Tengah" class="form-input" />
+            </div>
+          </div>
+
+          <div class="border-t border-slate-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="form-label">No. HP / WhatsApp Siswa <span class="req-star">*</span></label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-3 text-emerald-600"><i class="fa-brands fa-whatsapp"></i></span>
+                <input type="tel" name="teleponSiswa" required placeholder="08xxxxxxxxxx"
+                       oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                       class="form-input pl-9" />
+              </div>
+            </div>
+            <div>
+              <label class="form-label">Alamat Email Siswa</label>
+              <input type="email" name="email" placeholder="nama@email.com (Opsional)" class="form-input" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+            <div>
+              <label class="form-label">Nama Orang Tua / Wali Murid <span class="req-star">*</span></label>
+              <input type="text" name="namaOrtuWali" required placeholder="Nama Ayah / Ibu / Wali" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">No. HP / WA Orang Tua / Wali <span class="req-star">*</span></label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-3 text-emerald-600"><i class="fa-brands fa-whatsapp"></i></span>
+                <input type="tel" name="teleponOrtuWali" required placeholder="08xxxxxxxxxx"
+                       oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                       class="form-input pl-9" />
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 flex items-center justify-between">
+            <button type="button" onclick="goRegStep(1)"
+                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm px-5 py-3 rounded-xl transition flex items-center gap-2">
+              <i class="fa-solid fa-arrow-left"></i> Kembali
+            </button>
+            <button type="button" onclick="nextRegStep(2)"
+                    class="bg-brand-600 hover:bg-brand-700 text-white font-display font-bold text-sm px-6 py-3 rounded-xl shadow-md shadow-brand-600/20 transition flex items-center gap-2">
+              <span>Lanjut ke Sekolah & Jurusan</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: SEKOLAH ASAL & PILIHAN JURUSAN -->
+        <div id="reg-step-3" class="step-panel hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7 space-y-5">
+          <div class="border-b border-slate-100 pb-4">
+            <h2 class="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-school text-brand-600"></i> Asal Sekolah & Pilihan Kompetensi Keahlian
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">Pilih 2 kompetensi keahlian berbeda sesuai minat dan bakat calon siswa.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="form-label">Asal Sekolah (SMP / MTs / Sederajat) <span class="req-star">*</span></label>
+              <input type="text" name="asalSekolah" required placeholder="Contoh: SMP Negeri 1 Pekalongan" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">Tahun Lulus <span class="req-star">*</span></label>
+              <select name="tahunLulus" required class="form-input">
+                <option value="2027">2027</option>
+                <option value="2026" selected>2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Visual Cards Pilihan Jurusan 1 -->
+          <div>
+            <label class="form-label">Pilihan Jurusan ke-1 (Prioritas Utama) <span class="req-star">*</span></label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="jurusan1Cards">
+              <label class="choice-card cursor-pointer">
+                <input type="radio" name="pilihanJurusan1" value="Desain Komunikasi Visual (DKV)" class="sr-only" required onchange="validateJurusanPair()" />
+                <div class="choice-box border-2 border-slate-200 rounded-xl p-3.5 flex items-start gap-3 transition hover:border-slate-300">
+                  <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-pen-nib text-lg"></i>
+                  </div>
+                  <div class="flex-1">
+                    <div class="font-display font-bold text-sm text-slate-900">Desain Komunikasi Visual (DKV)</div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Desain grafis, fotografi, videografi & konten kreatif.</p>
+                  </div>
+                  <span class="choice-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center text-[10px] shrink-0">
+                    <i class="fa-solid fa-check"></i>
+                  </span>
+                </div>
+              </label>
+
+              <label class="choice-card cursor-pointer">
+                <input type="radio" name="pilihanJurusan1" value="Teknik Ketenagalistrikan (TKL)" class="sr-only" required onchange="validateJurusanPair()" />
+                <div class="choice-box border-2 border-slate-200 rounded-xl p-3.5 flex items-start gap-3 transition hover:border-slate-300">
+                  <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-bolt text-lg"></i>
+                  </div>
+                  <div class="flex-1">
+                    <div class="font-display font-bold text-sm text-slate-900">Teknik Ketenagalistrikan (TKL)</div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Instalasi listrik industri, otomasi & panel kontrol.</p>
+                  </div>
+                  <span class="choice-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center text-[10px] shrink-0">
+                    <i class="fa-solid fa-check"></i>
+                  </span>
+                </div>
+              </label>
+
+              <label class="choice-card cursor-pointer">
+                <input type="radio" name="pilihanJurusan1" value="Teknik Pengelasan dan Fabrikasi Logam (TPFL)" class="sr-only" required onchange="validateJurusanPair()" />
+                <div class="choice-box border-2 border-slate-200 rounded-xl p-3.5 flex items-start gap-3 transition hover:border-slate-300">
+                  <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-fire-flame-curved text-lg"></i>
+                  </div>
+                  <div class="flex-1">
+                    <div class="font-display font-bold text-sm text-slate-900">Teknik Pengelasan & Fabrikasi Logam (TPFL)</div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Welding SMAW/GMAW, konstruksi baja & manufaktur.</p>
+                  </div>
+                  <span class="choice-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center text-[10px] shrink-0">
+                    <i class="fa-solid fa-check"></i>
+                  </span>
+                </div>
+              </label>
+
+              <label class="choice-card cursor-pointer">
+                <input type="radio" name="pilihanJurusan1" value="Teknik Otomotif (TO)" class="sr-only" required onchange="validateJurusanPair()" />
+                <div class="choice-box border-2 border-slate-200 rounded-xl p-3.5 flex items-start gap-3 transition hover:border-slate-300">
+                  <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-car-wrench text-lg"></i>
+                  </div>
+                  <div class="flex-1">
+                    <div class="font-display font-bold text-sm text-slate-900">Teknik Otomotif (TO)</div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Perawatan mesin kendaraan, kelistrikan & EFI.</p>
+                  </div>
+                  <span class="choice-check w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center text-[10px] shrink-0">
+                    <i class="fa-solid fa-check"></i>
+                  </span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label">Pilihan Jurusan ke-2 (Alternatif) <span class="req-star">*</span></label>
+            <select name="pilihanJurusan2" id="pilihanJurusan2" required onchange="validateJurusanPair()" class="form-input">
+              <option value="">-- Pilih Jurusan Alternatif --</option>
+              <option value="Desain Komunikasi Visual (DKV)">Desain Komunikasi Visual (DKV)</option>
+              <option value="Teknik Ketenagalistrikan (TKL)">Teknik Ketenagalistrikan (TKL)</option>
+              <option value="Teknik Pengelasan dan Fabrikasi Logam (TPFL)">Teknik Pengelasan dan Fabrikasi Logam (TPFL)</option>
+              <option value="Teknik Otomotif (TO)">Teknik Otomotif (TO)</option>
+            </select>
+            <p id="jurusanWarn" class="hidden text-xs text-amber-600 font-semibold mt-1.5">
+              <i class="fa-solid fa-triangle-exclamation"></i> Disarankan memilih jurusan alternatif yang berbeda dari Pilihan 1.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-slate-100 pt-4">
+            <div>
+              <label class="form-label">Sumber Informasi SPMB</label>
+              <select name="sumberInformasi" class="form-input">
+                <option value="Sosialisasi Sekolah">Sosialisasi ke SMP/MTs</option>
+                <option value="Media Sosial (IG/TikTok/FB)">Media Sosial (IG / TikTok / FB)</option>
+                <option value="Guru / Alumni / Teman">Guru / Alumni / Teman</option>
+                <option value="Brosur / Spanduk">Brosur / Spanduk</option>
+                <option value="Website Sekolah">Website Sekolah</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Kode Referensi</label>
+              <input type="text" name="kodeReferensi" placeholder="Opsional" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">Petugas Pendaftaran</label>
+              <input type="text" name="petugasPendaftaran" placeholder="Isi '-' jika daftar mandiri" class="form-input" />
+            </div>
+          </div>
+
+          <div class="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-slate-100">
+            <button type="button" onclick="goRegStep(2)"
+                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm px-5 py-3 rounded-xl transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-arrow-left"></i> Kembali
+            </button>
+            <button type="submit" id="btnSubmitReg"
+                    class="bg-gradient-to-r from-brand-600 to-emerald-600 hover:from-brand-700 hover:to-emerald-700 text-white font-display font-bold text-sm px-7 py-3.5 rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Kirim Pendaftaran & Cetak PDF</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 2: FORM WAWANCARA (AUTO-LOOKUP + 4-STEP WIZARD)
+    ===================================================================== -->
+    <section id="section-wawancara" class="main-section hidden">
+      <!-- Smart Auto-Lookup Card -->
+      <div class="bg-gradient-to-r from-slate-900 to-brand-900 text-white rounded-2xl p-5 sm:p-6 shadow-md mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider font-bold text-emerald-300">Langkah Awal Wawancara</span>
+            <h2 class="font-display text-lg font-bold">Cari Data Pendaftar</h2>
+          </div>
+          <span class="text-xs text-slate-300">Ketik Nomor Pendaftaran (misal: <code class="bg-white/10 px-1.5 py-0.5 rounded">001/DKV</code>) atau Nama Siswa</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400"></i>
+            <input type="text" id="wawancaraLookupInput" placeholder="Masukkan No. Pendaftaran atau Nama Lengkap..."
+                   onkeydown="if(event.key==='Enter'){event.preventDefault(); lookupStudentForWawancara();}"
+                   class="w-full rounded-xl bg-white text-slate-900 pl-10 pr-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-4 focus:ring-sky-400/30" />
+          </div>
+          <button type="button" onclick="lookupStudentForWawancara()" id="btnLookupWawancara"
+                  class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-display font-bold text-sm px-5 py-2.5 rounded-xl transition flex items-center justify-center gap-2 shrink-0">
+            <i class="fa-solid fa-user-check"></i> Tarik Data Siswa
+          </button>
+        </div>
+
+        <!-- Matched Student Preview Banner -->
+        <div id="matchedStudentCard" class="hidden mt-4 bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+              <div id="matchedAvatar" class="w-12 h-12 rounded-xl bg-emerald-400 text-slate-950 font-display font-extrabold text-lg flex items-center justify-center shrink-0">
+                AF
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="matchedRegNo" class="px-2.5 py-0.5 rounded-md bg-sky-500/30 border border-sky-300/30 text-sky-200 font-bold text-xs">001/DKV</span>
+                  <span id="matchedStatusBadge" class="px-2.5 py-0.5 rounded-md bg-amber-500/30 text-amber-200 font-semibold text-xs">Belum Wawancara</span>
+                </div>
+                <h3 id="matchedNama" class="font-display font-bold text-base text-white mt-1">-</h3>
+                <p id="matchedMeta" class="text-xs text-slate-300">-</p>
+              </div>
+            </div>
+            <div id="matchedPdfLinkWrap" class="hidden">
+              <a id="matchedPdfBtn" href="#" target="_blank"
+                 class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white text-slate-900 hover:bg-slate-100 px-3.5 py-2 rounded-xl transition">
+                <i class="fa-solid fa-file-pdf text-red-600"></i> Bukti Daftar
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wawancara Progress Stepper -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 mb-6">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600" id="wawStepLabel">Tahap 1 dari 4</span>
+          <span class="text-xs font-semibold text-slate-500" id="wawStepPercent">25% Selesai</span>
+        </div>
+        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-4">
+          <div id="wawProgressBar" class="bg-gradient-to-r from-emerald-500 to-brand-500 h-full transition-all duration-300" style="width: 25%"></div>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          <button type="button" onclick="goWawStep(1)" class="waw-step-pill py-2 px-1.5 rounded-xl bg-emerald-50 text-emerald-700 font-semibold text-[11px] sm:text-xs border border-emerald-200">
+            1. Kependudukan
+          </button>
+          <button type="button" onclick="goWawStep(2)" class="waw-step-pill py-2 px-1.5 rounded-xl bg-slate-50 text-slate-500 font-semibold text-[11px] sm:text-xs border border-transparent">
+            2. Orang Tua
+          </button>
+          <button type="button" onclick="goWawStep(3)" class="waw-step-pill py-2 px-1.5 rounded-xl bg-slate-50 text-slate-500 font-semibold text-[11px] sm:text-xs border border-transparent">
+            3. Fisik & Jarak
+          </button>
+          <button type="button" onclick="goWawStep(4)" class="waw-step-pill py-2 px-1.5 rounded-xl bg-slate-50 text-slate-500 font-semibold text-[11px] sm:text-xs border border-transparent">
+            4. Minat & Sah
+          </button>
+        </div>
+      </div>
+
+      <form id="formWawancara" onsubmit="submitWawancara(event)" novalidate>
+        <input type="hidden" name="nomorPendaftaran" id="wawNomorPendaftaran" required />
+        <input type="hidden" name="agama" id="wawAgamaHidden" />
+
+        <!-- WAWANCARA STEP 1: KEPENDUDUKAN & PROGRAM BANTUAN -->
+        <div id="waw-step-1" class="step-panel bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7 space-y-5">
+          <div class="border-b border-slate-100 pb-4">
+            <h3 class="font-display text-lg font-bold text-slate-900">Data Kependudukan, Domisili & Bantuan Sosial</h3>
+            <p class="text-xs text-slate-500 mt-1">Verifikasi dokumen KK, Akta Kelahiran, NISN, dan kartu bantuan pemerintah.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="form-label">NISN (10 Digit) <span class="req-star">*</span></label>
+              <input type="text" name="nisn" required maxlength="10" placeholder="00xxxxxxxx"
+                     oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">NIK Siswa (16 Digit) <span class="req-star">*</span></label>
+              <input type="text" name="nik" required maxlength="16" placeholder="3375xxxxxxxxxxxx"
+                     oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">No. Registrasi Akta Lahir</label>
+              <input type="text" name="noAktaLahir" placeholder="Contoh: 3375-LU-xxxx" class="form-input" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="form-label">Kewarganegaraan <span class="req-star">*</span></label>
+              <select name="kewarganegaraan" required class="form-input">
+                <option value="WNI" selected>Warga Negara Indonesia (WNI)</option>
+                <option value="WNA">Warga Negara Asing (WNA)</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Tinggal Bersama <span class="req-star">*</span></label>
+              <select name="tempatTinggal" required class="form-input">
+                <option value="Bersama Orang Tua">Bersama Orang Tua</option>
+                <option value="Wali">Bersama Wali</option>
+                <option value="Kost">Kost</option>
+                <option value="Asrama / Pondok Pesantren">Asrama / Pondok Pesantren</option>
+                <option value="Panti Asuhan">Panti Asuhan</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Moda Transportasi ke Sekolah <span class="req-star">*</span></label>
+              <select name="modaTransportasi" required class="form-input">
+                <option value="Sepeda Motor">Sepeda Motor</option>
+                <option value="Sepeda">Sepeda</option>
+                <option value="Jalan Kaki">Jalan Kaki</option>
+                <option value="Angkutan Umum / Ojek">Angkutan Umum / Ojek</option>
+                <option value="Antar Jemput Orang Tua">Antar Jemput Orang Tua</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="form-label">Anak Keberapa <span class="req-star">*</span></label>
+              <input type="number" name="anakKe" required min="1" value="1" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">Jumlah Saudara Kandung <span class="req-star">*</span></label>
+              <input type="number" name="jumlahSaudara" required min="0" value="0" class="form-input" />
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <label class="form-label">Nomor Referensi (Jika Ada)</label>
+              <input type="text" name="nomorReferensi" placeholder="-" class="form-input" />
+            </div>
+          </div>
+
+          <!-- Conditional Social Aid Cards -->
+          <div class="space-y-3 pt-2">
+            <label class="form-label">Kepemilikan Kartu Bantuan Pemerintah</label>
+
+            <!-- KKS -->
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/70">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-sm text-slate-800">Penerima KKS (Kartu Keluarga Sejahtera)?</span>
+                <select name="penerimaKKS" onchange="toggleAidField('kksBox', this.value)" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white font-semibold">
+                  <option value="Tidak" selected>Tidak</option>
+                  <option value="Ya">Ya</option>
+                </select>
+              </div>
+              <div id="kksBox" class="hidden mt-3 pt-3 border-t border-slate-200">
+                <label class="form-label">Nomor Kartu KKS</label>
+                <input type="text" name="nomorKKS" placeholder="Masukkan nomor KKS" class="form-input" />
+              </div>
+            </div>
+
+            <!-- KPS / PKH -->
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/70">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-sm text-slate-800">Penerima KPS / PKH?</span>
+                <select name="penerimaKPS" onchange="toggleAidField('kpsBox', this.value)" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white font-semibold">
+                  <option value="Tidak" selected>Tidak</option>
+                  <option value="Ya">Ya</option>
+                </select>
+              </div>
+              <div id="kpsBox" class="hidden mt-3 pt-3 border-t border-slate-200">
+                <label class="form-label">Nomor KPS / PKH</label>
+                <input type="text" name="nomorKPS" placeholder="Masukkan nomor KPS/PKH" class="form-input" />
+              </div>
+            </div>
+
+            <!-- KIP -->
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/70">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-sm text-slate-800">Penerima KIP (Kartu Indonesia Pintar)?</span>
+                <select name="penerimaKIP" onchange="toggleAidField('kipBox', this.value)" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white font-semibold">
+                  <option value="Tidak" selected>Tidak</option>
+                  <option value="Ya">Ya</option>
+                </select>
+              </div>
+              <div id="kipBox" class="hidden mt-3 pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="form-label">Nomor KIP</label>
+                  <input type="text" name="nomorKIP" placeholder="Nomor KIP" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Nama Tertera di KIP</label>
+                  <input type="text" name="namaKIP" placeholder="Nama di kartu" class="form-input" />
+                </div>
+                <div>
+                  <label class="form-label">Terima Fisik Kartu?</label>
+                  <select name="terimaFisikKIP" class="form-input">
+                    <option value="Ya">Ya</option>
+                    <option value="Tidak">Tidak</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 flex justify-end">
+            <button type="button" onclick="nextWawStep(1)"
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm px-6 py-3 rounded-xl shadow-md transition flex items-center gap-2">
+              <span>Lanjut ke Data Orang Tua</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- WAWANCARA STEP 2: DATA ORANG TUA & WALI -->
+        <div id="waw-step-2" class="step-panel hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7 space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <h3 class="font-display text-lg font-bold text-slate-900">Data Orang Tua Kandung & Wali</h3>
+            <p class="text-xs text-slate-500 mt-1">Isi data Ayah dan Ibu kandung sesuai Kartu Keluarga.</p>
+          </div>
+
+          <!-- DATA AYAH -->
+          <div class="p-4 sm:p-5 rounded-2xl border border-sky-200 bg-sky-50/40 space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="font-display font-bold text-sm text-sky-900 flex items-center gap-2">
+                <i class="fa-solid fa-user-tie text-sky-600"></i> Data Ayah Kandung
+              </h4>
+              <select name="keberadaanAyah" class="rounded-lg border border-sky-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
+                <option value="Masih Hidup" selected>Masih Hidup</option>
+                <option value="Meninggal Dunia">Meninggal Dunia</option>
+                <option value="Tidak Diketahui">Tidak Diketahui</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="form-label">Nama Ayah Kandung <span class="req-star">*</span></label>
+                <input type="text" name="namaAyah" required class="form-input" />
+              </div>
+              <div>
+                <label class="form-label">NIK Ayah</label>
+                <input type="text" name="nikAyah" maxlength="16" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="form-input" />
+              </div>
+              <div>
+                <label class="form-label">Tanggal / Tahun Lahir Ayah</label>
+                <input type="text" name="tanggalLahirAyah" placeholder="Contoh: 1978 atau 12-05-1978" class="form-input" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="form-label">Pendidikan Ayah</label>
+                <select name="pendidikanAyah" class="form-input">
+                  <option value="SD / Sederajat">SD / Sederajat</option>
+                  <option value="SMP / Sederajat">SMP / Sederajat</option>
+                  <option value="SMA / SMK / Sederajat" selected>SMA / SMK / Sederajat</option>
+                  <option value="D1 / D2 / D3">D1 / D2 / D3</option>
+                  <option value="S1 / D4">S1 / D4</option>
+                  <option value="S2 / S3">S2 / S3</option>
+                  <option value="Tidak Sekolah">Tidak Sekolah</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Pekerjaan Ayah</label>
+                <select name="pekerjaanAyah" class="form-input">
+                  <option value="Buruh">Buruh</option>
+                  <option value="Karyawan Swasta">Karyawan Swasta</option>
+                  <option value="Wiraswasta / Pedagang">Wiraswasta / Pedagang</option>
+                  <option value="Petani / Nelayan">Petani / Nelayan</option>
+                  <option value="PNS / TNI / Polri">PNS / TNI / Polri</option>
+                  <option value="Tidak Bekerja / Meninggal">Tidak Bekerja / Meninggal</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Penghasilan Bulanan Ayah</label>
+                <select name="penghasilanAyah" class="form-input">
+                  <option value="Kurang dari Rp 1.000.000">Kurang dari Rp 1.000.000</option>
+                  <option value="Rp 1.000.000 - Rp 2.000.000" selected>Rp 1.000.000 - Rp 2.000.000</option>
+                  <option value="Rp 2.000.000 - Rp 5.000.000">Rp 2.000.000 - Rp 5.000.000</option>
+                  <option value="Lebih dari Rp 5.000.000">Lebih dari Rp 5.000.000</option>
+                  <option value="Tidak Berpenghasilan">Tidak Berpenghasilan</option>
+                </select>
+              </div>
+            </div>
+            <input type="hidden" name="berkebutuhanKhususAyah" value="Tidak" />
+          </div>
+
+          <!-- DATA IBU -->
+          <div class="p-4 sm:p-5 rounded-2xl border border-pink-200 bg-pink-50/40 space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="font-display font-bold text-sm text-pink-900 flex items-center gap-2">
+                <i class="fa-solid fa-user text-pink-600"></i> Data Ibu Kandung
+              </h4>
+              <select name="keberadaanIbu" class="rounded-lg border border-pink-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
+                <option value="Masih Hidup" selected>Masih Hidup</option>
+                <option value="Meninggal Dunia">Meninggal Dunia</option>
+                <option value="Tidak Diketahui">Tidak Diketahui</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="form-label">Nama Ibu Kandung <span class="req-star">*</span></label>
+                <input type="text" name="namaIbu" required class="form-input" />
+              </div>
+              <div>
+                <label class="form-label">NIK Ibu</label>
+                <input type="text" name="nikIbu" maxlength="16" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="form-input" />
+              </div>
+              <div>
+                <label class="form-label">Tanggal / Tahun Lahir Ibu</label>
+                <input type="text" name="tanggalLahirIbu" placeholder="Contoh: 1982 atau 04-08-1982" class="form-input" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="form-label">Pendidikan Ibu</label>
+                <select name="pendidikanIbu" class="form-input">
+                  <option value="SD / Sederajat">SD / Sederajat</option>
+                  <option value="SMP / Sederajat">SMP / Sederajat</option>
+                  <option value="SMA / SMK / Sederajat" selected>SMA / SMK / Sederajat</option>
+                  <option value="D1 / D2 / D3">D1 / D2 / D3</option>
+                  <option value="S1 / D4">S1 / D4</option>
+                  <option value="S2 / S3">S2 / S3</option>
+                  <option value="Tidak Sekolah">Tidak Sekolah</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Pekerjaan Ibu</label>
+                <select name="pekerjaanIbu" class="form-input">
+                  <option value="Ibu Rumah Tangga (IRT)" selected>Ibu Rumah Tangga (IRT)</option>
+                  <option value="Buruh">Buruh</option>
+                  <option value="Karyawan Swasta">Karyawan Swasta</option>
+                  <option value="Wiraswasta / Pedagang">Wiraswasta / Pedagang</option>
+                  <option value="PNS / TNI / Polri">PNS / TNI / Polri</option>
+                  <option value="Tidak Bekerja / Meninggal">Tidak Bekerja / Meninggal</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Penghasilan Bulanan Ibu</label>
+                <select name="penghasilanIbu" class="form-input">
+                  <option value="Tidak Berpenghasilan" selected>Tidak Berpenghasilan</option>
+                  <option value="Kurang dari Rp 1.000.000">Kurang dari Rp 1.000.000</option>
+                  <option value="Rp 1.000.000 - Rp 2.000.000">Rp 1.000.000 - Rp 2.000.000</option>
+                  <option value="Rp 2.000.000 - Rp 5.000.000">Rp 2.000.000 - Rp 5.000.000</option>
+                  <option value="Lebih dari Rp 5.000.000">Lebih dari Rp 5.000.000</option>
+                </select>
+              </div>
+            </div>
+            <input type="hidden" name="berkebutuhanKhususIbu" value="Tidak" />
+          </div>
+
+          <!-- DATA WALI (OPSIONAL COLLAPSIBLE) -->
+          <details class="border border-slate-200 rounded-xl p-4 bg-slate-50">
+            <summary class="font-display font-bold text-sm text-slate-700 cursor-pointer select-none">
+              + Tambah Data Wali (Isi hanya jika siswa tinggal dengan Wali)
+            </summary>
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="form-label">Nama Wali</label>
+                <input type="text" name="namaWali" class="form-input" />
+              </div>
+              <div>
+                <label class="form-label">NIK Wali</label>
+                <input type="text" name="nikWali" maxlength="16" class="form-input" />
+              </div>
+              <div>
+                <label class="form-label">Tanggal Lahir Wali</label>
+                <input type="text" name="tanggalLahirWali" class="form-input" />
+              </div>
+              <div>
+                <label class="form-label">Pendidikan Wali</label>
+                <input type="text" name="pendidikanWali" class="form-input" />
+              </div>
+              <div>
+                <label class="form-label">Pekerjaan Wali</label>
+                <input type="text" name="pekerjaanWali" class="form-input" />
+              </div>
+              <div>
+                <label class="form-label">Penghasilan Wali</label>
+                <input type="text" name="penghasilanWali" class="form-input" />
+              </div>
+            </div>
+          </details>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="form-label">No. HP / WA Orang Tua / Wali Aktif <span class="req-star">*</span></label>
+              <input type="tel" name="teleponOrtuWali" id="wawTeleponOrtu" required placeholder="08xxxxxxxxxx"
+                     oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">Email Aktif</label>
+              <input type="email" name="email" id="wawEmail" placeholder="Opsional" class="form-input" />
+            </div>
+          </div>
+
+          <div class="pt-3 flex items-center justify-between">
+            <button type="button" onclick="goWawStep(1)"
+                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm px-5 py-3 rounded-xl transition flex items-center gap-2">
+              <i class="fa-solid fa-arrow-left"></i> Kembali
+            </button>
+            <button type="button" onclick="nextWawStep(2)"
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm px-6 py-3 rounded-xl shadow-md transition flex items-center gap-2">
+              <span>Lanjut ke Fisik & Jarak</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- WAWANCARA STEP 3: KESEHATAN, FISIK & JARAK -->
+        <div id="waw-step-3" class="step-panel hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7 space-y-5">
+          <div class="border-b border-slate-100 pb-4">
+            <h3 class="font-display text-lg font-bold text-slate-900">Data Periodik Fisik, Kesehatan & Jarak Tempuh</h3>
+            <p class="text-xs text-slate-500 mt-1">Digunakan untuk kebutuhan Dapodik dan pemetaan kesesuaian jurusan.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            <div>
+              <label class="form-label">Tinggi Badan (cm) <span class="req-star">*</span></label>
+              <input type="number" name="tinggiBadan" id="tinggiBadan" required min="100" max="220" placeholder="165"
+                     oninput="hitungIMT()" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">Berat Badan (kg) <span class="req-star">*</span></label>
+              <input type="number" name="beratBadan" id="beratBadan" required min="25" max="150" placeholder="52"
+                     oninput="hitungIMT()" class="form-input" />
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+              <span class="text-[11px] text-slate-500 block">Indeks Massa Tubuh (IMT)</span>
+              <span id="imtBadge" class="font-display font-bold text-sm text-brand-700">Isi TB & BB</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="form-label">Hasil Tes Buta Warna <span class="req-star">*</span></label>
+              <select name="butaWarna" required class="form-input">
+                <option value="Tidak" selected>Normal (Tidak Buta Warna)</option>
+                <option value="Parsial">Buta Warna Parsial</option>
+                <option value="Ya">Buta Warna Total</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Berkebutuhan Khusus <span class="req-star">*</span></label>
+              <select name="berkebutuhanKhusus" required class="form-input">
+                <option value="Tidak" selected>Tidak Ada</option>
+                <option value="Netra">Netra</option>
+                <option value="Rungu">Rungu</option>
+                <option value="Grahita">Grahita</option>
+                <option value="Daksa">Daksa</option>
+                <option value="Kesulitan Belajar">Kesulitan Belajar</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-slate-100 pt-4">
+            <div>
+              <label class="form-label">Kategori Jarak ke Sekolah <span class="req-star">*</span></label>
+              <select name="jarakSekolah" required class="form-input">
+                <option value="Kurang dari 1 km">Kurang dari 1 km</option>
+                <option value="Lebih dari 1 km" selected>Lebih dari 1 km</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Perkiraan Jarak (km)</label>
+              <input type="number" step="0.1" name="perkiraanJarakKm" placeholder="Contoh: 3.5" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">Waktu Tempuh (Menit) <span class="req-star">*</span></label>
+              <input type="number" name="waktuTempuh" required placeholder="Contoh: 15" class="form-input" />
+            </div>
+          </div>
+
+          <div class="pt-3 flex items-center justify-between">
+            <button type="button" onclick="goWawStep(2)"
+                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm px-5 py-3 rounded-xl transition flex items-center gap-2">
+              <i class="fa-solid fa-arrow-left"></i> Kembali
+            </button>
+            <button type="button" onclick="nextWawStep(3)"
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm px-6 py-3 rounded-xl shadow-md transition flex items-center gap-2">
+              <span>Lanjut ke Minat & Pengesahan</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- WAWANCARA STEP 4: MINAT, PEMBIAYAAN & PEWAWANCARA -->
+        <div id="waw-step-4" class="step-panel hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7 space-y-5">
+          <div class="border-b border-slate-100 pb-4">
+            <h3 class="font-display text-lg font-bold text-slate-900">Minat Ekstrakurikuler, Pembiayaan & Pengesahan</h3>
+            <p class="text-xs text-slate-500 mt-1">Pilih kegiatan ekstrakurikuler yang diminati dan lengkapi catatan wawancara.</p>
+          </div>
+
+          <div>
+            <label class="form-label">Pilihan Ekstrakurikuler (Boleh pilih lebih dari satu)</label>
+            <div class="flex flex-wrap gap-2 mt-1">
+              <label class="pill-check cursor-pointer">
+                <input type="checkbox" name="ekstrakurikuler" value="Pramuka" class="sr-only" checked />
+                <span class="inline-block px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 transition">Pramuka</span>
+              </label>
+              <label class="pill-check cursor-pointer">
+                <input type="checkbox" name="ekstrakurikuler" value="Futsal" class="sr-only" />
+                <span class="inline-block px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 transition">Futsal</span>
+              </label>
+              <label class="pill-check cursor-pointer">
+                <input type="checkbox" name="ekstrakurikuler" value="Voli" class="sr-only" />
+                <span class="inline-block px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 transition">Bola Voli</span>
+              </label>
+              <label class="pill-check cursor-pointer">
+                <input type="checkbox" name="ekstrakurikuler" value="Pencak Silat" class="sr-only" />
+                <span class="inline-block px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 transition">Pencak Silat</span>
+              </label>
+              <label class="pill-check cursor-pointer">
+                <input type="checkbox" name="ekstrakurikuler" value="Rebana / Hadroh" class="sr-only" />
+                <span class="inline-block px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 transition">Rebana / Hadroh</span>
+              </label>
+              <label class="pill-check cursor-pointer">
+                <input type="checkbox" name="ekstrakurikuler" value="PMR" class="sr-only" />
+                <span class="inline-block px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 transition">PMR</span>
+              </label>
+              <label class="pill-check cursor-pointer">
+                <input type="checkbox" name="ekstrakurikuler" value="Desain & Multimedia" class="sr-only" />
+                <span class="inline-block px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 transition">Desain & Multimedia</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="form-label">Sumber Pembiayaan Sekolah <span class="req-star">*</span></label>
+              <select name="sumberPembiayaan" required class="form-input">
+                <option value="Orang Tua" selected>Orang Tua</option>
+                <option value="Wali">Wali</option>
+                <option value="Beasiswa / KIP">Beasiswa / KIP</option>
+                <option value="Biaya Sendiri">Biaya Sendiri</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Nama Petugas Wawancara <span class="req-star">*</span></label>
+              <input type="text" name="petugasWawancara" required placeholder="Nama Guru / Panitia Pewawancara" class="form-input" />
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label">Motivasi Memilih SMK Dwija Praja Kota Pekalongan <span class="req-star">*</span></label>
+            <textarea name="motivasiSekolah" rows="3" required
+                      placeholder="Contoh: Ingin menguasai keterampilan praktik kerja dan langsung siap bekerja / berwirausaha setelah lulus."
+                      class="form-input"></textarea>
+          </div>
+
+          <div class="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-slate-100">
+            <button type="button" onclick="goWawStep(3)"
+                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm px-5 py-3 rounded-xl transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-arrow-left"></i> Kembali
+            </button>
+            <button type="submit" id="btnSubmitWaw"
+                    class="bg-gradient-to-r from-emerald-600 to-brand-600 hover:from-emerald-700 hover:to-brand-700 text-white font-display font-bold text-sm px-7 py-3.5 rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-check-double"></i>
+              <span>Simpan Hasil Wawancara & Cetak PDF</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 3: CEK STATUS & UNDUH BUKTI PDF
+    ===================================================================== -->
+    <section id="section-cek" class="main-section hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7">
+        <div class="max-w-xl mx-auto text-center mb-6">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-3">
+            <i class="fa-solid fa-file-circle-check text-xl"></i>
+          </div>
+          <h2 class="font-display text-xl font-bold text-slate-900">Cek Status & Unduh Bukti PDF</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Masukkan Nomor Pendaftaran atau Nama Lengkap untuk melihat jadwal seleksi serta mengunduh ulang PDF Bukti Pendaftaran dan Wawancara.
+          </p>
+        </div>
+
+        <div class="max-w-xl mx-auto flex flex-col sm:flex-row gap-2.5 mb-6">
+          <input type="text" id="publicLookupInput" placeholder="Contoh: 001/DKV atau AHMAD FAUZAN"
+                 onkeydown="if(event.key==='Enter'){event.preventDefault(); searchPublicStatus();}"
+                 class="form-input flex-1" />
+          <button type="button" onclick="searchPublicStatus()" id="btnPublicLookup"
+                  class="bg-brand-600 hover:bg-brand-700 text-white font-display font-bold text-sm px-6 py-3 rounded-xl transition flex items-center justify-center gap-2 shrink-0">
+            <i class="fa-solid fa-search"></i> Cari Data
+          </button>
+        </div>
+
+        <div id="publicResultContainer" class="max-w-2xl mx-auto hidden"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-6 border-t border-slate-200/70 bg-white/50">
+    &copy; <span id="footerYear"></span> Panitia SPMB SMK Dwija Praja Kota Pekalongan
+  </footer>
+
+  <!-- =====================================================================
+       JAVASCRIPT LOGIC (WIZARD, DRAFT AUTO-SAVE & API INTEGRATION)
+  ===================================================================== -->
+  <script>
+    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+    const WEB_APP_URL = 'PASTE_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI';
+
+    document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+    let currentRegStep = 1;
+    let currentWawStep = 1;
+
+    // -----------------------------------------------------------------------
+    // 1. TAB NAVIGATION
+    // -----------------------------------------------------------------------
+    function switchMainTab(tabName) {
+      document.querySelectorAll('.main-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById('section-' + tabName).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-slate-900', 'shadow-md');
+        btn.classList.add('text-slate-300');
+      });
+
+      const activeBtn = document.getElementById('tabBtn-' + tabName);
+      activeBtn.classList.add('bg-white', 'text-slate-900', 'shadow-md');
+      activeBtn.classList.remove('text-slate-300');
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. WIZARD STEPPERS (PENDAFTARAN & WAWANCARA)
+    // -----------------------------------------------------------------------
+    function validateStepInputs(containerId) {
+      const container = document.getElementById(containerId);
+      const requiredFields = container.querySelectorAll('[required]');
+      for (const field of requiredFields) {
+        if (field.type === 'radio') {
+          const group = container.querySelectorAll(`input[name="${field.name}"]`);
+          const checked = Array.from(group).some(r => r.checked);
+          if (!checked) {
+            Swal.fire({ icon: 'warning', title: 'Data Belum Lengkap', text: 'Silakan pilih salah satu opsi yang wajib diisi.' });
+            return false;
+          }
+        } else if (!field.value || !field.value.trim()) {
+          field.focus();
+          Swal.fire({ icon: 'warning', title: 'Kolom Wajib Kosong', text: 'Mohon lengkapi semua kolom bertanda bintang (*).' });
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function goRegStep(step) {
+      currentRegStep = step;
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById('reg-step-' + i).classList.toggle('hidden', i !== step);
+      }
+      const pct = Math.round((step / 3) * 100);
+      document.getElementById('regStepLabel').textContent = `Langkah ${step} dari 3`;
+      document.getElementById('regStepPercent').textContent = `${pct}% Selesai`;
+      document.getElementById('regProgressBar').style.width = `${pct}%`;
+
+      document.querySelectorAll('.reg-step-pill').forEach((pill, idx) => {
+        const active = (idx + 1) === step;
+        pill.className = active
+          ? 'reg-step-pill flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-brand-50 text-brand-700 font-semibold text-xs border border-brand-200'
+          : 'reg-step-pill flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-slate-50 text-slate-500 font-semibold text-xs border border-transparent';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextRegStep(fromStep) {
+      if (!validateStepInputs('reg-step-' + fromStep)) return;
+      goRegStep(fromStep + 1);
+    }
+
+    function goWawStep(step) {
+      currentWawStep = step;
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('waw-step-' + i).classList.toggle('hidden', i !== step);
+      }
+      const pct = step * 25;
+      document.getElementById('wawStepLabel').textContent = `Tahap ${step} dari 4`;
+      document.getElementById('wawStepPercent').textContent = `${pct}% Selesai`;
+      document.getElementById('wawProgressBar').style.width = `${pct}%`;
+
+      document.querySelectorAll('.waw-step-pill').forEach((pill, idx) => {
+        const active = (idx + 1) === step;
+        pill.className = active
+          ? 'waw-step-pill py-2 px-1.5 rounded-xl bg-emerald-50 text-emerald-700 font-semibold text-[11px] sm:text-xs border border-emerald-200'
+          : 'waw-step-pill py-2 px-1.5 rounded-xl bg-slate-50 text-slate-500 font-semibold text-[11px] sm:text-xs border border-transparent';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextWawStep(fromStep) {
+      if (fromStep === 1 && !document.getElementById('wawNomorPendaftaran').value.trim()) {
+        Swal.fire({
+          icon: 'info',
+          title: 'Pilih Pendaftar Terlebih Dahulu',
+          text: 'Silakan cari dan tarik data siswa di kotak pencarian bagian atas sebelum melanjutkan wawancara.'
+        });
+        document.getElementById('wawancaraLookupInput').focus();
+        return;
+      }
+      if (!validateStepInputs('waw-step-' + fromStep)) return;
+      goWawStep(fromStep + 1);
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. INTERACTIVE HELPERS (JURUSAN PAIR, CONDITIONAL AID, IMT CALCULATOR)
+    // -----------------------------------------------------------------------
+    function validateJurusanPair() {
+      const j1El = document.querySelector('input[name="pilihanJurusan1"]:checked');
+      const j2 = document.getElementById('pilihanJurusan2').value;
+      const warn = document.getElementById('jurusanWarn');
+      if (j1El && j2 && j1El.value === j2) {
+        warn.classList.remove('hidden');
+      } else {
+        warn.classList.add('hidden');
+      }
+    }
+
+    function toggleAidField(boxId, val) {
+      document.getElementById(boxId).classList.toggle('hidden', val !== 'Ya');
+    }
+
+    function hitungIMT() {
+      const tb = parseFloat(document.getElementById('tinggiBadan').value);
+      const bb = parseFloat(document.getElementById('beratBadan').value);
+      const badge = document.getElementById('imtBadge');
+      if (tb > 50 && bb > 15) {
+        const imt = bb / Math.pow(tb / 100, 2);
+        let status = 'Normal';
+        if (imt < 18.5) status = 'Kurus';
+        else if (imt >= 25 && imt < 30) status = 'Berlebih';
+        else if (imt >= 30) status = 'Obesitas';
+        badge.textContent = `${imt.toFixed(1)} (${status})`;
+      } else {
+        badge.textContent = 'Isi TB & BB';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. AUTO-SAVE DRAFT LOCALSTORAGE
+    // -----------------------------------------------------------------------
+    const DRAFT_KEY_REG = 'spmb_draft_pendaftaran_v2';
+    document.getElementById('formPendaftaran').addEventListener('input', () => {
+      const fd = new FormData(document.getElementById('formPendaftaran'));
+      const obj = Object.fromEntries(fd.entries());
+      localStorage.setItem(DRAFT_KEY_REG, JSON.stringify(obj));
+      const badge = document.getElementById('draftBadge');
+      badge.classList.remove('hidden');
+      badge.classList.add('inline-flex');
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem(DRAFT_KEY_REG);
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          const form = document.getElementById('formPendaftaran');
+          Object.keys(data).forEach(k => {
+            const el = form.elements[k];
+            if (!el) return;
+            if (el.type === 'radio' || el instanceof RadioNodeList) {
+              const radio = form.querySelector(`input[name="${k}"][value="${data[k]}"]`);
+              if (radio) radio.checked = true;
+            } else {
+              el.value = data[k];
+            }
+          });
+        } catch (e) {}
+      }
+    });
+
+    function resetCurrentForm() {
+      Swal.fire({
+        title: 'Bersihkan Formulir?',
+        text: 'Semua isian dan draft sementara pada halaman ini akan dikosongkan.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Bersihkan',
+        cancelButtonText: 'Batal'
+      }).then(res => {
+        if (res.isConfirmed) {
+          localStorage.removeItem(DRAFT_KEY_REG);
+          document.getElementById('formPendaftaran').reset();
+          document.getElementById('formWawancara').reset();
+          document.getElementById('matchedStudentCard').classList.add('hidden');
+          document.getElementById('draftBadge').classList.add('hidden');
+          goRegStep(1);
+          goWawStep(1);
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. API CALLS KE CODE.GS (REGISTER, LOOKUP, WAWANCARA)
+    // -----------------------------------------------------------------------
+    async function callBackend(action, payload) {
+      if (!WEB_APP_URL || WEB_APP_URL.includes('PASTE_URL')) {
+        throw new Error('URL Web App Apps Script belum dipasang di variabel WEB_APP_URL.');
+      }
+      const res = await fetch(WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action, payload })
+      });
+      const json = await res.json();
+      if (!json.success) {
+        throw new Error(json.error || 'Terjadi kesalahan pada server.');
+      }
+      return json;
+    }
+
+    async function submitPendaftaran(e) {
+      e.preventDefault();
+      if (!validateStepInputs('reg-step-3')) return;
+
+      const btn = document.getElementById('btnSubmitReg');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan & Membuat PDF...';
+
+      try {
+        const fd = new FormData(e.target);
+        const payload = Object.fromEntries(fd.entries());
+        payload.nama = (payload.nama || '').trim().toUpperCase();
+
+        const result = await callBackend('register', payload);
+        localStorage.removeItem(DRAFT_KEY_REG);
+        document.getElementById('draftBadge').classList.add('hidden');
+        e.target.reset();
+        goRegStep(1);
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Pendaftaran Berhasil!',
+          html: `
+            <div class="text-left bg-slate-50 border border-slate-200 rounded-xl p-4 mt-2 space-y-2 text-sm">
+              <div><span class="text-slate-500">Nomor Pendaftaran:</span><br>
+                <strong class="text-xl text-brand-700 font-display">${result.nomorPendaftaran}</strong>
+              </div>
+              <div><span class="text-slate-500">Jadwal Seleksi / Wawancara:</span><br>
+                <strong class="text-slate-800">${result.jadwalSeleksi}</strong>
+              </div>
+            </div>
+            ${result.pdfUrl ? `
+              <a href="${result.pdfUrl}" target="_blank"
+                 class="mt-4 inline-flex items-center justify-center gap-2 w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-xl text-sm">
+                <i class="fa-solid fa-file-pdf"></i> Download Bukti Pendaftaran (PDF)
+              </a>` : ''}
+          `,
+          confirmButtonText: 'Selesai'
+        });
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Gagal Mengirim', text: err.message });
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    async function lookupStudentForWawancara() {
+      const q = document.getElementById('wawancaraLookupInput').value.trim();
+      if (!q) return;
+
+      const btn = document.getElementById('btnLookupWawancara');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mencari...';
+
+      try {
+        const res = await callBackend('lookup', { query: q });
+        if (!res.found) {
+          Swal.fire({ icon: 'warning', title: 'Tidak Ditemukan', text: res.message || 'Data pendaftar tidak ditemukan.' });
+          return;
+        }
+
+        const st = res.student;
+        document.getElementById('wawNomorPendaftaran').value = st.nomorPendaftaran;
+        document.getElementById('wawAgamaHidden').value = st.agama || '';
+        if (st.teleponOrtuWali) document.getElementById('wawTeleponOrtu').value = st.teleponOrtuWali;
+        if (st.email && st.email !== '-') document.getElementById('wawEmail').value = st.email;
+
+        const initials = (st.nama || 'S').split(' ').slice(0, 2).map(w => w[0]).join('');
+        document.getElementById('matchedAvatar').textContent = initials;
+        document.getElementById('matchedRegNo').textContent = st.nomorPendaftaran;
+        document.getElementById('matchedNama').textContent = st.nama;
+        document.getElementById('matchedMeta').textContent = `${st.asalSekolah} • Pilihan 1: ${st.pilihanJurusan1}`;
+
+        const statusBadge = document.getElementById('matchedStatusBadge');
+        if (res.sudahWawancara) {
+          statusBadge.textContent = 'Sudah Wawancara';
+          statusBadge.className = 'px-2.5 py-0.5 rounded-md bg-emerald-500/30 text-emerald-200 font-semibold text-xs';
+        } else {
+          statusBadge.textContent = 'Siap Wawancara';
+          statusBadge.className = 'px-2.5 py-0.5 rounded-md bg-amber-500/30 text-amber-200 font-semibold text-xs';
+        }
+
+        const pdfWrap = document.getElementById('matchedPdfLinkWrap');
+        if (res.pdfPendaftaranUrl) {
+          document.getElementById('matchedPdfBtn').href = res.pdfPendaftaranUrl;
+          pdfWrap.classList.remove('hidden');
+        } else {
+          pdfWrap.classList.add('hidden');
+        }
+
+        document.getElementById('matchedStudentCard').classList.remove('hidden');
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Error Pencarian', text: err.message });
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    async function submitWawancara(e) {
+      e.preventDefault();
+      if (!validateStepInputs('waw-step-4')) return;
+
+      const btn = document.getElementById('btnSubmitWaw');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan & Membuat PDF...';
+
+      try {
+        const fd = new FormData(e.target);
+        const payload = Object.fromEntries(fd.entries());
+        payload.ekstrakurikuler = fd.getAll('ekstrakurikuler');
+
+        const result = await callBackend('wawancara', payload);
+        e.target.reset();
+        document.getElementById('matchedStudentCard').classList.add('hidden');
+        goWawStep(1);
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Wawancara Tersimpan!',
+          html: `
+            <div class="text-left bg-slate-50 border border-slate-200 rounded-xl p-4 mt-2 space-y-1.5 text-sm">
+              <div><span class="text-slate-500">Nama Siswa:</span> <strong>${result.namaSiswa}</strong></div>
+              <div><span class="text-slate-500">No. Pendaftaran:</span> <strong>${result.nomorPendaftaran}</strong></div>
+              <div><span class="text-slate-500">Batas Daftar Ulang:</span> <strong class="text-emerald-700">${result.batasRegistrasi}</strong></div>
+            </div>
+            ${result.pdfWawancaraUrl ? `
+              <a href="${result.pdfWawancaraUrl}" target="_blank"
+                 class="mt-4 inline-flex items-center justify-center gap-2 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl text-sm">
+                <i class="fa-solid fa-file-pdf"></i> Download Bukti Wawancara (PDF)
+              </a>` : ''}
+          `,
+          confirmButtonText: 'Selesai'
+        });
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Gagal Menyimpan', text: err.message });
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    async function searchPublicStatus() {
+      const q = document.getElementById('publicLookupInput').value.trim();
+      if (!q) return;
+
+      const btn = document.getElementById('btnPublicLookup');
+      const container = document.getElementById('publicResultContainer');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mencari...';
+
+      try {
+        const res = await callBackend('lookup', { query: q });
+        container.classList.remove('hidden');
+
+        if (!res.found) {
+          container.innerHTML = `
+            <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm text-center">
+              <i class="fa-solid fa-circle-info mr-1"></i> ${res.message || 'Data tidak ditemukan. Pastikan Nomor Pendaftaran atau Nama sesuai.'}
+            </div>`;
+          return;
+        }
+
+        const st = res.student;
+        container.innerHTML = `
+          <div class="border border-slate-200 rounded-2xl p-5 sm:p-6 bg-slate-50/70 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold text-brand-600">${st.nomorPendaftaran}</span>
+                <h3 class="font-display text-lg font-extrabold text-slate-900">${st.nama}</h3>
+                <p class="text-xs text-slate-500">${st.asalSekolah}</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${res.sudahWawancara ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-100 text-sky-700'}">
+                ${res.sudahWawancara ? '✓ Sudah Wawancara' : '• Terdaftar'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="bg-white p-3 rounded-xl border border-slate-200">
+                <span class="text-slate-400 block">Pilihan Jurusan 1</span>
+                <strong class="text-slate-800 text-sm">${st.pilihanJurusan1}</strong>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-slate-200">
+                <span class="text-slate-400 block">Jadwal Seleksi / Wawancara</span>
+                <strong class="text-slate-800 text-sm">${st.jadwalSeleksi}</strong>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              ${res.pdfPendaftaranUrl
+                ? `<a href="${res.pdfPendaftaranUrl}" target="_blank" class="flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs py-3 px-4 rounded-xl transition">
+                     <i class="fa-solid fa-file-pdf"></i> Unduh Bukti Pendaftaran (PDF)
+                   </a>`
+                : `<button disabled class="bg-slate-200 text-slate-500 text-xs font-semibold py-3 px-4 rounded-xl">PDF Pendaftaran Belum Tersedia</button>`}
+
+              ${res.pdfWawancaraUrl
+                ? `<a href="${res.pdfWawancaraUrl}" target="_blank" class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 px-4 rounded-xl transition">
+                     <i class="fa-solid fa-file-pdf"></i> Unduh Bukti Wawancara (PDF)
+                   </a>`
+                : `<button disabled class="bg-slate-200 text-slate-500 text-xs font-semibold py-3 px-4 rounded-xl">Belum Melakukan Wawancara</button>`}
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Gagal Mencari', text: err.message });
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+  </script>
 </body>
 </html>
