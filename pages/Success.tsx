@@ -37,6 +37,7 @@ const Success: React.FC = () => {
   });
 
   const [checkingPdf, setCheckingPdf] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const syncFromServer = async (regNoTarget: string) => {
     if (!regNoTarget) return;
@@ -73,6 +74,13 @@ const Success: React.FC = () => {
     }
   }, [initialRegNo]);
 
+  const handleCopyRegNo = () => {
+    if (!info.nomorPendaftaran) return;
+    navigator.clipboard?.writeText(info.nomorPendaftaran);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   const hasValidPdf = Boolean(info.pdfUrl && info.pdfUrl.startsWith('http'));
 
   const buildWhatsAppShareUrl = () => {
@@ -95,11 +103,20 @@ const Success: React.FC = () => {
   };
 
   return (
-    <div className="py-14 bg-slate-50 min-h-screen flex items-center">
+    <div className="py-8 md:py-12 bg-slate-50 min-h-screen">
       <div className="container mx-auto px-4 max-w-xl">
+        <div className="mb-5">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-blue-600 bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-xs transition"
+          >
+            <span>←</span> Beranda
+          </Link>
+        </div>
+
         <div className="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100 animate-scaleIn">
           {/* Header Sukses */}
-          <div className="bg-gradient-to-r from-blue-600 to-blue-700 p-10 text-center text-white">
+          <div className="bg-gradient-to-r from-blue-600 to-blue-700 p-8 sm:p-10 text-center text-white">
             <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-5">
               <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
@@ -111,14 +128,25 @@ const Success: React.FC = () => {
             </p>
           </div>
 
-          <div className="p-8 md:p-10 space-y-6">
-            {/* Kotak Nomor Pendaftaran */}
+          <div className="p-6 sm:p-8 md:p-10 space-y-6">
+            {/* Kotak Nomor Pendaftaran dengan Tombol Salin */}
             <div className="bg-slate-50 p-6 rounded-3xl border-2 border-dashed border-slate-200 text-center">
               <p className="text-[11px] text-slate-400 font-black uppercase tracking-[0.2em] mb-1">
                 Nomor Pendaftaran Anda
               </p>
-              <div className="text-3xl font-black text-blue-600">
-                {info.nomorPendaftaran || '-'}
+              <div className="flex items-center justify-center gap-2.5">
+                <span className="text-3xl font-black text-blue-600">
+                  {info.nomorPendaftaran || '-'}
+                </span>
+                {info.nomorPendaftaran && (
+                  <button
+                    type="button"
+                    onClick={handleCopyRegNo}
+                    className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-blue-400 text-xs font-bold text-slate-700 shadow-xs transition"
+                  >
+                    {copied ? '✓ Tersalin' : 'Salin'}
+                  </button>
+                )}
               </div>
               {info.nama && (
                 <div className="text-base font-extrabold text-slate-800 mt-2">
@@ -134,13 +162,13 @@ const Success: React.FC = () => {
 
             {/* Ringkasan Pilihan Jurusan */}
             {(info.pilihanJurusan1 || info.pilihanJurusan2) && (
-              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 text-xs space-y-1.5">
-                <div className="flex justify-between gap-3">
-                  <span className="text-slate-500">Pilihan Jurusan 1</span>
+              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 text-xs space-y-2">
+                <div className="flex justify-between gap-4">
+                  <span className="text-slate-500 shrink-0">Pilihan Jurusan 1</span>
                   <span className="font-bold text-slate-800 text-right">{info.pilihanJurusan1 || '-'}</span>
                 </div>
-                <div className="flex justify-between gap-3">
-                  <span className="text-slate-500">Pilihan Jurusan 2</span>
+                <div className="flex justify-between gap-4">
+                  <span className="text-slate-500 shrink-0">Pilihan Jurusan 2</span>
                   <span className="font-semibold text-slate-700 text-right">{info.pilihanJurusan2 || '-'}</span>
                 </div>
               </div>
@@ -202,16 +230,9 @@ const Success: React.FC = () => {
                   }
                   className="py-3 px-4 bg-slate-100 text-slate-700 rounded-xl font-bold text-xs text-center hover:bg-slate-200 transition"
                 >
-                  Halaman Cek Status & Bukti
+                  Halaman Cek Status &amp; Bukti
                 </Link>
               </div>
-
-              <Link
-                to="/"
-                className="block w-full pt-2 text-slate-400 font-bold text-xs text-center hover:text-slate-600 transition"
-              >
-                Kembali ke Beranda
-              </Link>
             </div>
           </div>
         </div>
