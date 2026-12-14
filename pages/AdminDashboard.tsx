@@ -47,24 +47,21 @@ const AdminDashboard: React.FC = () => {
     setLoading(true);
     setErrorBanner('');
     try {
-      const apiAny = api as Record<string, any>;
-      const [resReg, resWaw] = await Promise.all([
-        typeof apiAny.getRegistrations === 'function'
-          ? apiAny.getRegistrations()
-          : Promise.resolve({ success: false, list: [] }),
-        typeof apiAny.getWawancaraList === 'function'
-          ? apiAny.getWawancaraList()
-          : Promise.resolve({ success: false, list: [] }),
+      const [regRes, wawRes] = await Promise.all([
+        api.getAllRegistrations(),
+        api.getAllWawancara(),
       ]);
 
-      if (resReg?.success && Array.isArray(resReg.list)) {
-        setPendaftarList(resReg.list.slice().reverse());
-      }
-      if (resWaw?.success && Array.isArray(resWaw.list)) {
-        setWawancaraList(resWaw.list.slice().reverse());
-      }
-    } catch {
-      setErrorBanner('Gagal memuat data dari server Google Sheets. Silakan klik Muat Ulang Data.');
+      const regArray = Array.isArray(regRes) ? regRes : (regRes as any)?.list || [];
+      const wawArray = Array.isArray(wawRes) ? wawRes : (wawRes as any)?.list || [];
+
+      setPendaftarList(regArray.slice().reverse());
+      setWawancaraList(wawArray.slice().reverse());
+    } catch (err: any) {
+      setErrorBanner(
+        err?.message ||
+          'Gagal memuat data dari server Google Sheets. Silakan klik Muat Ulang Data.'
+      );
     } finally {
       setLoading(false);
     }
@@ -507,7 +504,7 @@ const AdminDashboard: React.FC = () => {
                                 Download PDF Wawancara
                               </a>
                             ) : (
-                              <span className="inline-block px-3 py-1.5 rounded-lg bg-slate-100 text-slate-400 font-semibold text-[11px]">
+                              <span className="inline-block px-3.5 py-1.5 rounded-lg bg-slate-100 text-slate-400 font-semibold text-[11px]">
                                 Diproses Autocrat
                               </span>
                             )}
