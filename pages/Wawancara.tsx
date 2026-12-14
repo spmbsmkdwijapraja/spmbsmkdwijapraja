@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FormInput, FormSelect } from '../components/FormComponents';
 import {
@@ -27,15 +27,248 @@ import { cetakBuktiWawancara } from '../utils/printTemplates';
 const BANTUAN_OPTIONS = ['Ya', 'Tidak'];
 const PETUGAS_WAW_LIST = [...PETUGAS_WAWANCARA_OPTIONS, 'Yang lain'];
 
+interface WawancaraFormValues {
+  nomorPendaftaran: string;
+  nik: string;
+  nisn: string;
+  kewarganegaraan: string;
+  berkebutuhanKhusus: string;
+  tempatTinggal: string;
+  modaTransportasi: string;
+  anakKe: string;
+  jumlahSaudara: string;
+  keberadaanAyah: string;
+  namaAyah: string;
+  pendidikanAyah: string;
+  pekerjaanAyah: string;
+  penghasilanAyah: string;
+  keberadaanIbu: string;
+  namaIbu: string;
+  pendidikanIbu: string;
+  pekerjaanIbu: string;
+  penghasilanIbu: string;
+  sumberPembiayaan: string;
+  namaWali: string;
+  pendidikanWali: string;
+  pekerjaanWali: string;
+  penghasilanWali: string;
+  teleponOrtuWali: string;
+  penerimaKKS: string;
+  penerimaKPS: string;
+  penerimaKIP: string;
+  namaKIP: string;
+  tinggiBadan: string;
+  beratBadan: string;
+  jarakSekolah: string;
+  waktuTempuh: string;
+  motivasiSekolah: string;
+  butaWarna: string;
+  petugasWawancara: string;
+  petugasLainnya: string;
+}
+
+const createInitialWawancara = (): WawancaraFormValues => ({
+  nomorPendaftaran: '',
+  nik: '',
+  nisn: '',
+  kewarganegaraan: 'WNI (Warga Negara Indonesia)',
+  berkebutuhanKhusus: 'Tidak',
+  tempatTinggal: '',
+  modaTransportasi: '',
+  anakKe: '',
+  jumlahSaudara: '',
+  keberadaanAyah: '',
+  namaAyah: '',
+  pendidikanAyah: '',
+  pekerjaanAyah: '',
+  penghasilanAyah: '',
+  keberadaanIbu: '',
+  namaIbu: '',
+  pendidikanIbu: '',
+  pekerjaanIbu: '',
+  penghasilanIbu: '',
+  sumberPembiayaan: 'Orangtua Kandung',
+  namaWali: '',
+  pendidikanWali: '',
+  pekerjaanWali: '',
+  penghasilanWali: '',
+  teleponOrtuWali: '',
+  penerimaKKS: 'Tidak',
+  penerimaKPS: 'Tidak',
+  penerimaKIP: 'Tidak',
+  namaKIP: '',
+  tinggiBadan: '',
+  beratBadan: '',
+  jarakSekolah: '',
+  waktuTempuh: '',
+  motivasiSekolah: '',
+  butaWarna: '',
+  petugasWawancara: '',
+  petugasLainnya: '',
+});
+
+interface PopupState {
+  open: boolean;
+  type: 'warning' | 'error' | 'success';
+  title: string;
+  message: string;
+  subInfo?: string;
+}
+
+const FastInput: React.FC<{
+  label: string;
+  name: keyof WawancaraFormValues;
+  formRef: React.MutableRefObject<WawancaraFormValues>;
+  type?: string;
+  placeholder?: string;
+  required?: boolean;
+  uppercase?: boolean;
+  digitsOnly?: boolean;
+  maxLength?: number;
+  helperText?: (val: string) => React.ReactNode;
+}> = React.memo(
+  ({
+    label,
+    name,
+    formRef,
+    type,
+    placeholder,
+    required,
+    uppercase,
+    digitsOnly,
+    maxLength,
+    helperText,
+  }) => {
+    const [val, setVal] = useState<string>(() => formRef.current[name] || '');
+
+    const handleChange = (
+      e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    ) => {
+      let next = e.target.value;
+      if (uppercase) next = next.toUpperCase();
+      if (digitsOnly) next = next.replace(/\D/g, '');
+      if (maxLength) next = next.slice(0, maxLength);
+      formRef.current[name] = next;
+      setVal(next);
+    };
+
+    return (
+      <div>
+        <FormInput
+          label={label}
+          name={name}
+          type={type}
+          value={val}
+          onChange={handleChange}
+          placeholder={placeholder}
+          maxLength={maxLength}
+          required={required}
+        />
+        {helperText && helperText(val)}
+      </div>
+    );
+  }
+);
+
+const FastSelect: React.FC<{
+  label: string;
+  name: keyof WawancaraFormValues;
+  formRef: React.MutableRefObject<WawancaraFormValues>;
+  options: string[];
+  required?: boolean;
+  onValueChange?: (value: string) => void;
+}> = React.memo(({ label, name, formRef, options, required, onValueChange }) => {
+  const [val, setVal] = useState<string>(() => formRef.current[name] || '');
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
+    const next = e.target.value;
+    formRef.current[name] = next;
+    setVal(next);
+    if (onValueChange) onValueChange(next);
+  };
+
+  return (
+    <FormSelect
+      label={label}
+      name={name}
+      value={val}
+      onChange={handleChange}
+      options={options}
+      required={required}
+    />
+  );
+});
+
+// Sub-komponen TB/BB & IMT terisolasi agar mengetik angka tidak merender ulang halaman
+const PeriodicBodyFields: React.FC<{
+  formRef: React.MutableRefObject<WawancaraFormValues>;
+}> = React.memo(({ formRef }) => {
+  const [tb, setTb] = useState<string>(() => formRef.current.tinggiBadan || '');
+  const [bb, setBb] = useState<string>(() => formRef.current.beratBadan || '');
+
+  const numTb = parseFloat(tb);
+  const numBb = parseFloat(bb);
+  let imtLabel = 'Isi TB & BB';
+  if (numTb > 50 && numBb > 15) {
+    const imt = numBb / Math.pow(numTb / 100, 2);
+    let kategori = 'Normal';
+    if (imt < 18.5) kategori = 'Kurus';
+    else if (imt >= 25 && imt < 30) kategori = 'Berlebih';
+    else if (imt >= 30) kategori = 'Obesitas';
+    imtLabel = `${imt.toFixed(1)} (${kategori})`;
+  }
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-end mb-5">
+      <FormInput
+        label="Tinggi Badan (dalam cm)"
+        name="tinggiBadan"
+        type="number"
+        value={tb}
+        onChange={(e) => {
+          formRef.current.tinggiBadan = e.target.value;
+          setTb(e.target.value);
+        }}
+        placeholder="Contoh: 165"
+      />
+      <FormInput
+        label="Berat Badan (dalam kg)"
+        name="beratBadan"
+        type="number"
+        value={bb}
+        onChange={(e) => {
+          formRef.current.beratBadan = e.target.value;
+          setBb(e.target.value);
+        }}
+        placeholder="Contoh: 52"
+      />
+      <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center mb-1">
+        <span className="text-[11px] font-semibold text-slate-400 block">
+          Indeks Massa Tubuh (IMT)
+        </span>
+        <span className="text-sm font-black text-blue-700">{imtLabel}</span>
+      </div>
+    </div>
+  );
+});
+
 const Wawancara: React.FC = () => {
   const [step, setStep] = useState<number>(1);
   const [loading, setLoading] = useState(false);
   const [checkingSiswa, setCheckingSiswa] = useState(false);
   const [petugasLain, setPetugasLain] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [ekskulList, setEkskulList] = useState<string[]>([]);
+
+  const [popup, setPopup] = useState<PopupState>({
+    open: false,
+    type: 'warning',
+    title: '',
+    message: '',
+  });
 
   const [siswaPreview, setSiswaPreview] = useState<{
-    status: 'found' | 'not_found';
     nomorPendaftaran?: string;
     nama?: string;
     asalSekolah?: string;
@@ -52,224 +285,183 @@ const Wawancara: React.FC = () => {
     batasRegistrasi?: string;
   } | null>(null);
 
-  const [formData, setFormData] = useState({
-    nomorPendaftaran: '',
-    nik: '',
-    nisn: '',
-    kewarganegaraan: 'WNI (Warga Negara Indonesia)',
-    berkebutuhanKhusus: 'Tidak',
-    tempatTinggal: '',
-    modaTransportasi: '',
-    anakKe: '',
-    jumlahSaudara: '',
-    keberadaanAyah: '',
-    namaAyah: '',
-    pendidikanAyah: '',
-    pekerjaanAyah: '',
-    penghasilanAyah: '',
-    keberadaanIbu: '',
-    namaIbu: '',
-    pendidikanIbu: '',
-    pekerjaanIbu: '',
-    penghasilanIbu: '',
-    sumberPembiayaan: 'Orangtua Kandung',
-    namaWali: '',
-    pendidikanWali: '',
-    pekerjaanWali: '',
-    penghasilanWali: '',
-    teleponOrtuWali: '',
-    penerimaKKS: 'Tidak',
-    penerimaKPS: 'Tidak',
-    penerimaKIP: 'Tidak',
-    namaKIP: '',
-    ekstrakurikuler: [] as string[],
-    tinggiBadan: '',
-    beratBadan: '',
-    jarakSekolah: '',
-    waktuTempuh: '',
-    motivasiSekolah: '',
-    butaWarna: '',
-    petugasWawancara: '',
-    petugasLainnya: '',
-  });
+  const formRef = useRef<WawancaraFormValues>(createInitialWawancara());
+  const lookupInputRef = useRef<HTMLInputElement | null>(null);
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
-    if (errorMsg) setErrorMsg('');
+  useEffect(() => {
+    if (!popup.open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter') {
+        e.preventDefault();
+        setPopup((p) => ({ ...p, open: false }));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [popup.open]);
 
-    if (name === 'nomorPendaftaran') {
-      if (siswaPreview) setSiswaPreview(null);
-      setFormData((prev) => ({ ...prev, nomorPendaftaran: value }));
-      return;
-    }
-
-    if (name === 'nik') {
-      const digitsOnly = value.replace(/\D/g, '').slice(0, 16);
-      setFormData((prev) => ({ ...prev, nik: digitsOnly }));
-      return;
-    }
-
-    if (name === 'nisn') {
-      const digitsOnly = value.replace(/\D/g, '').slice(0, 10);
-      setFormData((prev) => ({ ...prev, nisn: digitsOnly }));
-      return;
-    }
-
-    if (name === 'teleponOrtuWali') {
-      const digitsOnly = value.replace(/\D/g, '').slice(0, 15);
-      setFormData((prev) => ({ ...prev, teleponOrtuWali: digitsOnly }));
-      return;
-    }
-
-    const upperFields = ['namaAyah', 'namaIbu', 'namaWali', 'namaKIP', 'petugasLainnya'];
-    const formattedValue = upperFields.includes(name) ? value.toUpperCase() : value;
-    setFormData((prev) => ({ ...prev, [name]: formattedValue }));
-  };
+  const showPopup = useCallback(
+    (
+      title: string,
+      message: string,
+      type: 'warning' | 'error' | 'success' = 'warning',
+      subInfo?: string
+    ) => {
+      setPopup({ open: true, type, title, message, subInfo });
+    },
+    []
+  );
 
   const handleCekSiswa = async () => {
-    const q = formData.nomorPendaftaran.trim();
+    const q = (lookupInputRef.current?.value || formRef.current.nomorPendaftaran || '').trim();
+    formRef.current.nomorPendaftaran = q;
+
     if (!q) {
-      setErrorMsg('Masukkan Nomor Pendaftaran terlebih dahulu (contoh: 250).');
+      showPopup('Nomor Pendaftaran Kosong', 'Masukkan Nomor Pendaftaran terlebih dahulu (contoh: 250).');
       return;
     }
 
-    setErrorMsg('');
     setCheckingSiswa(true);
-    setSiswaPreview(null);
     try {
       const res = await api.lookupSiswa(q);
       if (res.success && res.found && res.student) {
-        setSiswaPreview({
-          status: 'found',
+        const foundData = {
           nomorPendaftaran: res.student.nomorPendaftaran,
           nama: res.student.nama,
           asalSekolah: res.student.asalSekolah,
           pilihanJurusan1: res.student.pilihanJurusan1,
           pilihanJurusan2: res.student.pilihanJurusan2,
           sudahWawancara: res.sudahWawancara,
-        });
+        };
+        setSiswaPreview(foundData);
+        showPopup(
+          'Data Siswa Ditemukan',
+          `${res.student.nama} (${res.student.nomorPendaftaran})`,
+          'success',
+          `${res.student.asalSekolah || '-'} • Pilihan 1: ${res.student.pilihanJurusan1 || '-'}${
+            res.sudahWawancara ? ' (Catatan: Sudah Pernah Wawancara)' : ''
+          }`
+        );
       } else {
-        setSiswaPreview({ status: 'not_found' });
+        setSiswaPreview(null);
+        showPopup(
+          'Siswa Tidak Ditemukan',
+          `Nomor pendaftaran "${q}" belum ditemukan di data pendaftaran online. Periksa kembali angkanya.`,
+          'error'
+        );
       }
     } catch {
-      setErrorMsg('Gagal memeriksa data siswa. Periksa koneksi internet.');
+      showPopup(
+        'Gagal Memeriksa Data',
+        'Terjadi kesalahan koneksi saat mencari data siswa. Periksa internet Anda.',
+        'error'
+      );
     } finally {
       setCheckingSiswa(false);
     }
   };
 
   const toggleEkskul = (item: string) => {
-    setFormData((prev) => {
-      const exists = prev.ekstrakurikuler.includes(item);
-      return {
-        ...prev,
-        ekstrakurikuler: exists
-          ? prev.ekstrakurikuler.filter((x) => x !== item)
-          : [...prev.ekstrakurikuler, item],
-      };
-    });
-  };
-
-  const calculateIMT = () => {
-    const tb = parseFloat(formData.tinggiBadan);
-    const bb = parseFloat(formData.beratBadan);
-    if (tb > 50 && bb > 15) {
-      const imt = bb / Math.pow(tb / 100, 2);
-      let kategori = 'Normal';
-      if (imt < 18.5) kategori = 'Kurus';
-      else if (imt >= 25 && imt < 30) kategori = 'Berlebih';
-      else if (imt >= 30) kategori = 'Obesitas';
-      return `${imt.toFixed(1)} (${kategori})`;
-    }
-    return 'Isi TB & BB';
+    setEkskulList((prev) =>
+      prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]
+    );
   };
 
   const validateStep = (targetStep: number): boolean => {
+    const d = formRef.current;
     if (targetStep === 1) {
-      if (!formData.nomorPendaftaran.trim()) {
-        return setErrorMsg('NOMOR PENDAFTARAN wajib diisi (tulis angkanya saja).'), false;
+      const noPend = (lookupInputRef.current?.value || d.nomorPendaftaran || '').trim();
+      d.nomorPendaftaran = noPend;
+
+      if (!noPend) {
+        showPopup(
+          'Nomor Pendaftaran Kosong',
+          'NOMOR PENDAFTARAN wajib diisi (tulis angkanya saja, contoh: 250).'
+        );
+        return false;
       }
-      if (formData.nik.trim().length !== 16) {
-        return setErrorMsg('Nomor Induk Kependudukan (NIK) wajib berjumlah tepat 16 digit angka.'), false;
+      if (d.nik.trim().length !== 16) {
+        showPopup(
+          'NIK Belum Valid',
+          `Nomor Induk Kependudukan (NIK) wajib berjumlah tepat 16 digit angka (saat ini terisi ${d.nik.trim().length} digit).`
+        );
+        return false;
       }
-      if (formData.nisn.trim() && formData.nisn.trim().length !== 10) {
-        return setErrorMsg('NISN wajib berjumlah tepat 10 digit angka (atau kosongkan jika belum tahu).'), false;
+      if (d.nisn.trim() && d.nisn.trim().length !== 10) {
+        showPopup(
+          'NISN Belum Valid',
+          `NISN wajib berjumlah tepat 10 digit angka (saat ini terisi ${d.nisn.trim().length} digit), atau kosongkan jika belum tahu.`
+        );
+        return false;
       }
     }
-    setErrorMsg('');
     return true;
   };
 
   const goToStep = (next: number) => {
-    if (next > step && !validateStep(step)) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
+    if (next > step && !validateStep(step)) return;
     setStep(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!validateStep(1)) {
       setStep(1);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
+    const d = formRef.current;
     setLoading(true);
     try {
       const petugasFinal = petugasLain
-        ? formData.petugasLainnya.trim()
-        : formData.petugasWawancara;
+        ? d.petugasLainnya.trim()
+        : d.petugasWawancara;
 
       const payload = {
-        nomorPendaftaran: formData.nomorPendaftaran.trim(),
-        nik: formData.nik.trim(),
-        nisn: formData.nisn.trim(),
-        kewarganegaraan: formData.kewarganegaraan,
-        berkebutuhanKhusus: formData.berkebutuhanKhusus,
-        tempatTinggal: formData.tempatTinggal,
-        modaTransportasi: formData.modaTransportasi,
-        anakKe: formData.anakKe,
-        jumlahSaudara: formData.jumlahSaudara,
-        keberadaanAyah: formData.keberadaanAyah,
-        namaAyah: formData.namaAyah.trim(),
-        pendidikanAyah: formData.pendidikanAyah,
-        pekerjaanAyah: formData.pekerjaanAyah,
-        penghasilanAyah: formData.penghasilanAyah,
-        keberadaanIbu: formData.keberadaanIbu,
-        namaIbu: formData.namaIbu.trim(),
-        pendidikanIbu: formData.pendidikanIbu,
-        pekerjaanIbu: formData.pekerjaanIbu,
-        penghasilanIbu: formData.penghasilanIbu,
-        sumberPembiayaan: formData.sumberPembiayaan,
-        namaWali: formData.namaWali.trim(),
-        pendidikanWali: formData.pendidikanWali,
-        pekerjaanWali: formData.pekerjaanWali,
-        penghasilanWali: formData.penghasilanWali,
-        teleponOrtuWali: formData.teleponOrtuWali.trim(),
-        penerimaKKS: formData.penerimaKKS,
-        penerimaKPS: formData.penerimaKPS,
-        penerimaKIP: formData.penerimaKIP,
-        namaKIP: formData.namaKIP.trim(),
-        ekstrakurikuler: formData.ekstrakurikuler,
-        tinggiBadan: formData.tinggiBadan.trim(),
-        beratBadan: formData.beratBadan.trim(),
-        jarakSekolah: formData.jarakSekolah,
-        waktuTempuh: formData.waktuTempuh.trim(),
-        motivasiSekolah: formData.motivasiSekolah,
-        butaWarna: formData.butaWarna,
+        nomorPendaftaran: d.nomorPendaftaran.trim(),
+        nik: d.nik.trim(),
+        nisn: d.nisn.trim(),
+        kewarganegaraan: d.kewarganegaraan,
+        berkebutuhanKhusus: d.berkebutuhanKhusus,
+        tempatTinggal: d.tempatTinggal,
+        modaTransportasi: d.modaTransportasi,
+        anakKe: d.anakKe,
+        jumlahSaudara: d.jumlahSaudara,
+        keberadaanAyah: d.keberadaanAyah,
+        namaAyah: d.namaAyah.trim(),
+        pendidikanAyah: d.pendidikanAyah,
+        pekerjaanAyah: d.pekerjaanAyah,
+        penghasilanAyah: d.penghasilanAyah,
+        keberadaanIbu: d.keberadaanIbu,
+        namaIbu: d.namaIbu.trim(),
+        pendidikanIbu: d.pendidikanIbu,
+        pekerjaanIbu: d.pekerjaanIbu,
+        penghasilanIbu: d.penghasilanIbu,
+        sumberPembiayaan: d.sumberPembiayaan,
+        namaWali: d.namaWali.trim(),
+        pendidikanWali: d.pendidikanWali,
+        pekerjaanWali: d.pekerjaanWali,
+        penghasilanWali: d.penghasilanWali,
+        teleponOrtuWali: d.teleponOrtuWali.trim(),
+        penerimaKKS: d.penerimaKKS,
+        penerimaKPS: d.penerimaKPS,
+        penerimaKIP: d.penerimaKIP,
+        namaKIP: d.namaKIP.trim(),
+        ekstrakurikuler: ekskulList,
+        tinggiBadan: d.tinggiBadan.trim(),
+        beratBadan: d.beratBadan.trim(),
+        jarakSekolah: d.jarakSekolah,
+        waktuTempuh: d.waktuTempuh.trim(),
+        motivasiSekolah: d.motivasiSekolah,
+        butaWarna: d.butaWarna,
         petugasWawancara: petugasFinal,
       };
 
       const res = await api.submitWawancara(payload);
       if (res.success) {
         setSuccessResult({
-          nomorPendaftaran: res.nomorPendaftaran || formData.nomorPendaftaran,
+          nomorPendaftaran: res.nomorPendaftaran || d.nomorPendaftaran,
           namaSiswa: res.namaSiswa,
           studentData: res.studentData || null,
           tanggalWawancara: res.tanggalWawancara,
@@ -277,13 +469,19 @@ const Wawancara: React.FC = () => {
         });
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
-        setErrorMsg('Gagal menyimpan data wawancara: ' + (res.error || 'Terjadi kesalahan'));
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showPopup(
+          'Gagal Menyimpan Wawancara',
+          res.error || 'Terjadi kesalahan saat menyimpan data.',
+          'error'
+        );
       }
     } catch (err) {
       console.error(err);
-      setErrorMsg('Terjadi kesalahan koneksi ke server.');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showPopup(
+        'Koneksi Bermasalah',
+        'Terjadi kesalahan koneksi ke server. Silakan coba lagi.',
+        'error'
+      );
     } finally {
       setLoading(false);
     }
@@ -291,16 +489,17 @@ const Wawancara: React.FC = () => {
 
   const handleCetakBukti = () => {
     if (!successResult) return;
+    const d = formRef.current;
     const petugasFinal = petugasLain
-      ? formData.petugasLainnya.trim()
-      : formData.petugasWawancara;
+      ? d.petugasLainnya.trim()
+      : d.petugasWawancara;
 
     cetakBuktiWawancara(
       {
-        ...formData,
+        ...d,
         nomorPendaftaran: successResult.nomorPendaftaran,
         namaSiswa: successResult.namaSiswa,
-        ekstrakurikuler: formData.ekstrakurikuler.join(', '),
+        ekstrakurikuler: ekskulList.join(', '),
         petugasWawancara: petugasFinal,
       },
       successResult.studentData,
@@ -375,8 +574,15 @@ const Wawancara: React.FC = () => {
 
   return (
     <div className="py-8 md:py-12 bg-slate-50 min-h-screen relative">
+      {/* Pop-Up Modal Notifikasi */}
+      <WawancaraPopupModal
+        popup={popup}
+        onClose={() => setPopup((p) => ({ ...p, open: false }))}
+      />
+
+      {/* Overlay Loading */}
       {loading && (
-        <div className="fixed inset-0 z-[100] bg-slate-900/85 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[100] bg-slate-900/80 flex items-center justify-center p-4">
           <div className="bg-white rounded-[2.5rem] p-10 max-w-sm w-full text-center shadow-2xl">
             <div className="w-20 h-20 border-4 border-amber-100 border-t-amber-500 rounded-full animate-spin mx-auto mb-6" />
             <h3 className="text-xl font-black text-slate-800 mb-2">Menyimpan Data</h3>
@@ -408,7 +614,6 @@ const Wawancara: React.FC = () => {
               <span className="text-red-400 font-bold">*</span> menunjukkan pertanyaan yang wajib diisi.
             </p>
 
-            {/* Tanpa backdrop-blur agar ringan di semua HP */}
             <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700">
               <label
                 htmlFor="nomorPendaftaran"
@@ -418,11 +623,15 @@ const Wawancara: React.FC = () => {
               </label>
               <div className="flex flex-col sm:flex-row gap-2.5">
                 <input
+                  ref={lookupInputRef}
                   id="nomorPendaftaran"
                   name="nomorPendaftaran"
                   type="text"
-                  value={formData.nomorPendaftaran}
-                  onChange={handleChange}
+                  defaultValue=""
+                  onChange={(e) => {
+                    formRef.current.nomorPendaftaran = e.target.value;
+                    if (siswaPreview) setSiswaPreview(null);
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -455,11 +664,11 @@ const Wawancara: React.FC = () => {
                 <strong>Cek Siswa</strong> untuk memastikan nama cocok.
               </p>
 
-              {siswaPreview?.status === 'found' && (
+              {siswaPreview && (
                 <div className="mt-4 p-4 rounded-2xl bg-emerald-950/90 border border-emerald-500/50 text-white space-y-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-black uppercase tracking-wider text-emerald-300">
-                      ✓ Data Ditemukan ({siswaPreview.nomorPendaftaran})
+                      ✓ Data Terverifikasi ({siswaPreview.nomorPendaftaran})
                     </span>
                     {siswaPreview.sudahWawancara && (
                       <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950">
@@ -475,12 +684,6 @@ const Wawancara: React.FC = () => {
                     Pilihan 1: <strong>{siswaPreview.pilihanJurusan1 || '-'}</strong> | Pilihan 2:{' '}
                     <strong>{siswaPreview.pilihanJurusan2 || '-'}</strong>
                   </div>
-                </div>
-              )}
-
-              {siswaPreview?.status === 'not_found' && (
-                <div className="mt-3 p-3.5 rounded-xl bg-red-950/90 border border-red-500/50 text-red-100 text-xs font-semibold">
-                  Nomor pendaftaran tersebut belum ditemukan di data pendaftaran online. Periksa kembali angkanya.
                 </div>
               )}
             </div>
@@ -529,105 +732,92 @@ const Wawancara: React.FC = () => {
           </div>
 
           <form onSubmit={handleSubmit} className="p-6 sm:p-8 md:p-11">
-            {errorMsg && (
-              <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold flex items-start gap-3">
-                <span className="text-red-500 font-black">!</span>
-                <span>{errorMsg}</span>
-              </div>
-            )}
-
             {step === 1 && (
               <div className="space-y-6">
                 <SectionTitle number="01" title="DATA CALON SISWA BARU" />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div>
-                    <FormInput
-                      label="Nomor Induk Kependudukan (NIK)"
-                      name="nik"
-                      value={formData.nik}
-                      onChange={handleChange}
-                      placeholder="16 digit angka NIK"
-                      maxLength={16}
-                      required
-                    />
-                    <p className="text-xs text-slate-600 -mt-3 font-medium">
-                      Terisi: <strong>{formData.nik.length}/16</strong> digit angka
-                    </p>
-                  </div>
+                  <FastInput
+                    label="Nomor Induk Kependudukan (NIK)"
+                    name="nik"
+                    formRef={formRef}
+                    placeholder="16 digit angka NIK"
+                    digitsOnly
+                    maxLength={16}
+                    required
+                    helperText={(v) => (
+                      <p className="text-xs text-slate-600 -mt-3 font-medium">
+                        Terisi: <strong>{v.length}/16</strong> digit angka
+                      </p>
+                    )}
+                  />
 
-                  <div>
-                    <FormInput
-                      label="NISN (Nomor Induk Siswa Nasional)"
-                      name="nisn"
-                      value={formData.nisn}
-                      onChange={handleChange}
-                      placeholder="10 digit angka NISN"
-                      maxLength={10}
-                    />
-                    <p className="text-xs text-slate-500 -mt-3 leading-relaxed">
-                      Terisi: <strong>{formData.nisn.length}/10</strong> digit. Bila tidak tahu NISN
-                      bisa dicari disini{' '}
-                      <a
-                        href="https://nisn.data.kemdikbud.go.id/index.php/Cindex/formcaribynama"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-blue-600 font-bold underline hover:text-blue-800"
-                      >
-                        KLIK DISINI UNTUK CARI NISN
-                      </a>
-                    </p>
-                  </div>
+                  <FastInput
+                    label="NISN (Nomor Induk Siswa Nasional)"
+                    name="nisn"
+                    formRef={formRef}
+                    placeholder="10 digit angka NISN"
+                    digitsOnly
+                    maxLength={10}
+                    helperText={(v) => (
+                      <p className="text-xs text-slate-500 -mt-3 leading-relaxed">
+                        Terisi: <strong>{v.length}/10</strong> digit. Bila tidak tahu NISN bisa
+                        dicari disini{' '}
+                        <a
+                          href="https://nisn.data.kemdikbud.go.id/index.php/Cindex/formcaribynama"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-blue-600 font-bold underline hover:text-blue-800"
+                        >
+                          KLIK DISINI UNTUK CARI NISN
+                        </a>
+                      </p>
+                    )}
+                  />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <FormSelect
+                  <FastSelect
                     label="Kewarga Negaraan"
                     name="kewarganegaraan"
-                    value={formData.kewarganegaraan}
-                    onChange={handleChange}
+                    formRef={formRef}
                     options={KEWARGANEGARAAN_OPTIONS}
                   />
-                  <FormSelect
+                  <FastSelect
                     label="Berkebutuhan Khusus"
                     name="berkebutuhanKhusus"
-                    value={formData.berkebutuhanKhusus}
-                    onChange={handleChange}
+                    formRef={formRef}
                     options={YA_TIDAK_OPTIONS}
                   />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <FormSelect
+                  <FastSelect
                     label="Tempat Tinggal"
                     name="tempatTinggal"
-                    value={formData.tempatTinggal}
-                    onChange={handleChange}
+                    formRef={formRef}
                     options={TEMPAT_TINGGAL_OPTIONS}
                   />
-                  <FormSelect
+                  <FastSelect
                     label="Moda Transportasi"
                     name="modaTransportasi"
-                    value={formData.modaTransportasi}
-                    onChange={handleChange}
+                    formRef={formRef}
                     options={MODA_TRANSPORTASI_OPTIONS}
                   />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <FormSelect
+                  <FastSelect
                     label="Anak keberapa"
                     name="anakKe"
-                    value={formData.anakKe}
-                    onChange={handleChange}
+                    formRef={formRef}
                     options={ANAK_KE_OPTIONS}
                   />
                   <div>
-                    <FormSelect
+                    <FastSelect
                       label="Jumlah Saudara Kandung"
                       name="jumlahSaudara"
-                      value={formData.jumlahSaudara}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={JUMLAH_SAUDARA_OPTIONS}
                     />
                     <p className="text-xs text-slate-500 -mt-3 leading-relaxed">
@@ -655,39 +845,35 @@ const Wawancara: React.FC = () => {
                 <section className="p-5 sm:p-6 rounded-2xl border border-sky-200 bg-sky-50/50">
                   <SectionTitle number="02" title="Data Ayah Kandung" />
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <FormSelect
+                    <FastSelect
                       label="Keberadaan Ayah"
                       name="keberadaanAyah"
-                      value={formData.keberadaanAyah}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={KEBERADAAN_ORTU_OPTIONS}
                     />
-                    <FormInput
+                    <FastInput
                       label="Nama Ayah Kandung"
                       name="namaAyah"
-                      value={formData.namaAyah}
-                      onChange={handleChange}
+                      formRef={formRef}
+                      uppercase
                     />
-                    <FormSelect
+                    <FastSelect
                       label="Pendidikan Ayah"
                       name="pendidikanAyah"
-                      value={formData.pendidikanAyah}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={PENDIDIKAN_OPTIONS}
                     />
-                    <FormSelect
+                    <FastSelect
                       label="Pekerjaan Ayah"
                       name="pekerjaanAyah"
-                      value={formData.pekerjaanAyah}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={PEKERJAAN_OPTIONS}
                     />
                     <div className="md:col-span-2">
-                      <FormSelect
+                      <FastSelect
                         label="Penghasilan bulanan Ayah"
                         name="penghasilanAyah"
-                        value={formData.penghasilanAyah}
-                        onChange={handleChange}
+                        formRef={formRef}
                         options={PENGHASILAN_OPTIONS}
                       />
                     </div>
@@ -697,39 +883,35 @@ const Wawancara: React.FC = () => {
                 <section className="p-5 sm:p-6 rounded-2xl border border-pink-200 bg-pink-50/50">
                   <SectionTitle number="03" title="Data Ibu Kandung" />
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <FormSelect
+                    <FastSelect
                       label="Keberadaan Ibu"
                       name="keberadaanIbu"
-                      value={formData.keberadaanIbu}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={KEBERADAAN_ORTU_OPTIONS}
                     />
-                    <FormInput
+                    <FastInput
                       label="Nama Ibu Kandung"
                       name="namaIbu"
-                      value={formData.namaIbu}
-                      onChange={handleChange}
+                      formRef={formRef}
+                      uppercase
                     />
-                    <FormSelect
+                    <FastSelect
                       label="Pendidikan Ibu"
                       name="pendidikanIbu"
-                      value={formData.pendidikanIbu}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={PENDIDIKAN_OPTIONS}
                     />
-                    <FormSelect
+                    <FastSelect
                       label="Pekerjaan Ibu"
                       name="pekerjaanIbu"
-                      value={formData.pekerjaanIbu}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={PEKERJAAN_OPTIONS}
                     />
                     <div className="md:col-span-2">
-                      <FormSelect
+                      <FastSelect
                         label="Penghasilan bulanan Ibu"
                         name="penghasilanIbu"
-                        value={formData.penghasilanIbu}
-                        onChange={handleChange}
+                        formRef={formRef}
                         options={PENGHASILAN_OPTIONS}
                       />
                     </div>
@@ -739,11 +921,10 @@ const Wawancara: React.FC = () => {
                 <section className="p-5 sm:p-6 rounded-2xl border border-slate-200 bg-slate-50">
                   <SectionTitle number="04" title="Sumber Pembiayaan & Data Wali" />
                   <div className="mb-4">
-                    <FormSelect
+                    <FastSelect
                       label="Sumber Pembiayaan"
                       name="sumberPembiayaan"
-                      value={formData.sumberPembiayaan}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={SUMBER_PEMBIAYAAN_OPTIONS}
                     />
                     <p className="text-xs text-slate-500 -mt-3">
@@ -753,41 +934,34 @@ const Wawancara: React.FC = () => {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-4">
-                    <FormInput
-                      label="Nama Wali"
-                      name="namaWali"
-                      value={formData.namaWali}
-                      onChange={handleChange}
-                    />
-                    <FormSelect
+                    <FastInput label="Nama Wali" name="namaWali" formRef={formRef} uppercase />
+                    <FastSelect
                       label="Pendidikan Wali"
                       name="pendidikanWali"
-                      value={formData.pendidikanWali}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={PENDIDIKAN_OPTIONS}
                     />
-                    <FormSelect
+                    <FastSelect
                       label="Pekerjaan Wali"
                       name="pekerjaanWali"
-                      value={formData.pekerjaanWali}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={PEKERJAAN_OPTIONS}
                     />
-                    <FormSelect
+                    <FastSelect
                       label="Penghasilan bulanan Wali"
                       name="penghasilanWali"
-                      value={formData.penghasilanWali}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={PENGHASILAN_OPTIONS}
                     />
                     <div className="md:col-span-2">
-                      <FormInput
+                      <FastInput
                         label="No. HP/WA Orangtua/Wali"
                         name="teleponOrtuWali"
                         type="tel"
-                        value={formData.teleponOrtuWali}
-                        onChange={handleChange}
+                        formRef={formRef}
                         placeholder="08xxxxxxxxxx"
+                        digitsOnly
+                        maxLength={15}
                       />
                     </div>
                   </div>
@@ -818,39 +992,32 @@ const Wawancara: React.FC = () => {
                 <section>
                   <SectionTitle number="05" title="Program Bantuan Pemerintah" />
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                    <FormSelect
+                    <FastSelect
                       label="Penerima KKS (Kartu Keluarga Sejahtera)"
                       name="penerimaKKS"
-                      value={formData.penerimaKKS}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={BANTUAN_OPTIONS}
                     />
-                    <FormSelect
+                    <FastSelect
                       label="Penerima KPS/PKH (Kartu Perlindungan Sosial/Program Keluarga Harapan)"
                       name="penerimaKPS"
-                      value={formData.penerimaKPS}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={BANTUAN_OPTIONS}
                     />
-                    <FormSelect
+                    <FastSelect
                       label="Penerima KIP (Kartu Indonesia Pintar)"
                       name="penerimaKIP"
-                      value={formData.penerimaKIP}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={BANTUAN_OPTIONS}
                     />
                   </div>
                   <div className="mt-4">
-                    <FormInput
+                    <FastInput
                       label="Nama tertera di KIP (Bagi yang memiliki)"
                       name="namaKIP"
-                      value={formData.namaKIP}
-                      onChange={handleChange}
-                      placeholder={
-                        formData.penerimaKIP === 'Ya'
-                          ? 'Wajib diisi sesuai nama di kartu KIP'
-                          : 'Kosongkan jika tidak memiliki KIP'
-                      }
+                      formRef={formRef}
+                      uppercase
+                      placeholder="Isi sesuai nama di kartu KIP (jika ada)"
                     />
                   </div>
                 </section>
@@ -863,7 +1030,7 @@ const Wawancara: React.FC = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {EKSKUL_OPTIONS.map((item) => {
-                      const checked = formData.ekstrakurikuler.includes(item);
+                      const checked = ekskulList.includes(item);
                       return (
                         <label
                           key={item}
@@ -911,59 +1078,32 @@ const Wawancara: React.FC = () => {
                 <section>
                   <SectionTitle number="07" title="Data Periodik, Motivasi & Pemeriksaan" />
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-end mb-5">
-                    <FormInput
-                      label="Tinggi Badan (dalam cm)"
-                      name="tinggiBadan"
-                      type="number"
-                      value={formData.tinggiBadan}
-                      onChange={handleChange}
-                      placeholder="Contoh: 165"
-                    />
-                    <FormInput
-                      label="Berat Badan (dalam kg)"
-                      name="beratBadan"
-                      type="number"
-                      value={formData.beratBadan}
-                      onChange={handleChange}
-                      placeholder="Contoh: 52"
-                    />
-                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center mb-1">
-                      <span className="text-[11px] font-semibold text-slate-400 block">
-                        Indeks Massa Tubuh (IMT)
-                      </span>
-                      <span className="text-sm font-black text-blue-700">{calculateIMT()}</span>
-                    </div>
-                  </div>
+                  <PeriodicBodyFields formRef={formRef} />
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <FormSelect
+                    <FastSelect
                       label="Jarak tempat tinggal ke sekolah"
                       name="jarakSekolah"
-                      value={formData.jarakSekolah}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={JARAK_SEKOLAH_OPTIONS}
                     />
-                    <FormInput
+                    <FastInput
                       label="Perkiraan Waktu Tempuh ke sekolah (dalam menit)"
                       name="waktuTempuh"
                       type="number"
-                      value={formData.waktuTempuh}
-                      onChange={handleChange}
+                      formRef={formRef}
                       placeholder="Contoh: 15"
                     />
-                    <FormSelect
+                    <FastSelect
                       label="Motivasi Sekolah di SMK Dwija Praja"
                       name="motivasiSekolah"
-                      value={formData.motivasiSekolah}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={MOTIVASI_OPTIONS}
                     />
-                    <FormSelect
+                    <FastSelect
                       label="Buta Warna"
                       name="butaWarna"
-                      value={formData.butaWarna}
-                      onChange={handleChange}
+                      formRef={formRef}
                       options={BUTA_WARNA_OPTIONS}
                     />
                   </div>
@@ -972,28 +1112,22 @@ const Wawancara: React.FC = () => {
                 <section>
                   <SectionTitle number="08" title="Petugas Wawancara" />
                   <div className="space-y-4">
-                    <FormSelect
+                    <FastSelect
                       label="Petugas Wawancara"
                       name="petugasWawancara"
-                      value={formData.petugasWawancara}
+                      formRef={formRef}
                       options={PETUGAS_WAW_LIST}
-                      onChange={(e) => {
-                        if (e.target.value === 'Yang lain') {
-                          setPetugasLain(true);
-                          setFormData((prev) => ({ ...prev, petugasWawancara: 'Yang lain' }));
-                        } else {
-                          setPetugasLain(false);
-                          handleChange(e);
-                        }
+                      onValueChange={(val) => {
+                        setPetugasLain(val === 'Yang lain');
                       }}
                     />
 
                     {petugasLain && (
-                      <FormInput
+                      <FastInput
                         label="Nama Petugas Wawancara (Yang lain)"
                         name="petugasLainnya"
-                        value={formData.petugasLainnya}
-                        onChange={handleChange}
+                        formRef={formRef}
+                        uppercase
                         placeholder="Masukkan nama petugas wawancara"
                       />
                     )}
@@ -1031,6 +1165,81 @@ const Wawancara: React.FC = () => {
     </div>
   );
 };
+
+const WawancaraPopupModal: React.FC<{
+  popup: PopupState;
+  onClose: () => void;
+}> = React.memo(({ popup, onClose }) => {
+  if (!popup.open) return null;
+
+  const isError = popup.type === 'error';
+  const isSuccess = popup.type === 'success';
+
+  return (
+    <div
+      className="fixed inset-0 z-[110] bg-slate-900/65 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 text-center"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div
+          className={`w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center ${
+            isSuccess
+              ? 'bg-emerald-100 text-emerald-600'
+              : isError
+              ? 'bg-red-100 text-red-600'
+              : 'bg-amber-100 text-amber-600'
+          }`}
+        >
+          {isSuccess ? (
+            <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+            </svg>
+          ) : isError ? (
+            <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          ) : (
+            <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2.5"
+                d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+              />
+            </svg>
+          )}
+        </div>
+
+        <h3 className="text-lg sm:text-xl font-black text-slate-900">{popup.title}</h3>
+        <p className="text-sm font-bold text-slate-700 mt-2 leading-relaxed">{popup.message}</p>
+        {popup.subInfo && (
+          <p className="text-xs text-slate-500 mt-1.5 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+            {popup.subInfo}
+          </p>
+        )}
+
+        <div className="mt-6">
+          <button
+            type="button"
+            onClick={onClose}
+            className={`w-full py-3 px-5 rounded-xl font-bold text-sm text-white shadow-md ${
+              isSuccess
+                ? 'bg-emerald-600 hover:bg-emerald-700'
+                : isError
+                ? 'bg-red-600 hover:bg-red-700'
+                : 'bg-amber-500 hover:bg-amber-600 text-slate-950'
+            }`}
+          >
+            {isSuccess ? 'Lanjut Isi Form' : 'Mengerti'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+});
 
 const SectionTitle: React.FC<{ number: string; title: string }> = React.memo(({ number, title }) => (
   <h3 className="text-lg font-bold text-slate-800 mb-5 flex items-center border-b border-slate-100 pb-3">
