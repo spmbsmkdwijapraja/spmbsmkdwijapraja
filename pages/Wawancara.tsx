@@ -67,12 +67,78 @@ interface WawancaraFormValues {
   petugasLainnya: string;
 }
 
+// 30 kolom utama + ekstrakurikuler (1) = 31 isian inti (ditambah kolom kondisional jika relevan)
+const CORE_WAWANCARA_FIELDS: (keyof WawancaraFormValues)[] = [
+  'nomorPendaftaran',
+  'nik',
+  'kewarganegaraan',
+  'berkebutuhanKhusus',
+  'tempatTinggal',
+  'modaTransportasi',
+  'anakKe',
+  'jumlahSaudara',
+  'keberadaanAyah',
+  'namaAyah',
+  'pendidikanAyah',
+  'pekerjaanAyah',
+  'penghasilanAyah',
+  'keberadaanIbu',
+  'namaIbu',
+  'pendidikanIbu',
+  'pekerjaanIbu',
+  'penghasilanIbu',
+  'sumberPembiayaan',
+  'teleponOrtuWali',
+  'penerimaKKS',
+  'penerimaKPS',
+  'penerimaKIP',
+  'tinggiBadan',
+  'beratBadan',
+  'jarakSekolah',
+  'waktuTempuh',
+  'motivasiSekolah',
+  'butaWarna',
+  'petugasWawancara',
+];
+
+const getWawancaraStats = (
+  values: WawancaraFormValues,
+  ekskulCount: number,
+  isPetugasLain: boolean
+) => {
+  const fields: (keyof WawancaraFormValues)[] = [...CORE_WAWANCARA_FIELDS];
+
+  if (values.sumberPembiayaan && values.sumberPembiayaan !== 'Orangtua Kandung') {
+    fields.push('namaWali', 'pendidikanWali', 'pekerjaanWali', 'penghasilanWali');
+  }
+  if (values.penerimaKIP === 'Ya') {
+    fields.push('namaKIP');
+  }
+  if (isPetugasLain) {
+    fields.push('petugasLainnya');
+  }
+
+  let filled = ekskulCount > 0 ? 1 : 0;
+  for (const key of fields) {
+    if (String(values[key] || '').trim().length > 0) {
+      filled++;
+    }
+  }
+
+  const total = fields.length + 1; // +1 untuk Ekstrakurikuler
+  return {
+    filled,
+    total,
+    percent: Math.round((filled / total) * 100),
+  };
+};
+
 const createInitialWawancara = (): WawancaraFormValues => ({
   nomorPendaftaran: '',
   nik: '',
   nisn: '',
-  kewarganegaraan: 'WNI (Warga Negara Indonesia)',
-  berkebutuhanKhusus: 'Tidak',
+  kewarganegaraan: '',
+  berkebutuhanKhusus: '',
   tempatTinggal: '',
   modaTransportasi: '',
   anakKe: '',
@@ -87,15 +153,15 @@ const createInitialWawancara = (): WawancaraFormValues => ({
   pendidikanIbu: '',
   pekerjaanIbu: '',
   penghasilanIbu: '',
-  sumberPembiayaan: 'Orangtua Kandung',
+  sumberPembiayaan: '',
   namaWali: '',
   pendidikanWali: '',
   pekerjaanWali: '',
   penghasilanWali: '',
   teleponOrtuWali: '',
-  penerimaKKS: 'Tidak',
-  penerimaKPS: 'Tidak',
-  penerimaKIP: 'Tidak',
+  penerimaKKS: '',
+  penerimaKPS: '',
+  penerimaKIP: '',
   namaKIP: '',
   tinggiBadan: '',
   beratBadan: '',
@@ -119,6 +185,7 @@ const FastInput: React.FC<{
   label: string;
   name: keyof WawancaraFormValues;
   formRef: React.MutableRefObject<WawancaraFormValues>;
+  onFieldPresenceChange?: () => void;
   type?: string;
   placeholder?: string;
   required?: boolean;
@@ -131,6 +198,7 @@ const FastInput: React.FC<{
     label,
     name,
     formRef,
+    onFieldPresenceChange,
     type,
     placeholder,
     required,
@@ -140,6 +208,7 @@ const FastInput: React.FC<{
     helperText,
   }) => {
     const [val, setVal] = useState<string>(() => formRef.current[name] || '');
+    const hadValueRef = useRef<boolean>(Boolean((formRef.current[name] || '').trim()));
 
     const handleChange = (
       e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -150,6 +219,12 @@ const FastInput: React.FC<{
       if (maxLength) next = next.slice(0, maxLength);
       formRef.current[name] = next;
       setVal(next);
+
+      const hasValueNow = next.trim().length > 0;
+      if (hadValueRef.current !== hasValueNow) {
+        hadValueRef.current = hasValueNow;
+        onFieldPresenceChange?.();
+      }
     };
 
     return (
@@ -174,39 +249,51 @@ const FastSelect: React.FC<{
   label: string;
   name: keyof WawancaraFormValues;
   formRef: React.MutableRefObject<WawancaraFormValues>;
+  onFieldPresenceChange?: () => void;
   options: string[];
   required?: boolean;
   onValueChange?: (value: string) => void;
-}> = React.memo(({ label, name, formRef, options, required, onValueChange }) => {
-  const [val, setVal] = useState<string>(() => formRef.current[name] || '');
+}> = React.memo(
+  ({ label, name, formRef, onFieldPresenceChange, options, required, onValueChange }) => {
+    const [val, setVal] = useState<string>(() => formRef.current[name] || '');
+    const hadValueRef = useRef<boolean>(Boolean((formRef.current[name] || '').trim()));
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
-  ) => {
-    const next = e.target.value;
-    formRef.current[name] = next;
-    setVal(next);
-    if (onValueChange) onValueChange(next);
-  };
+    const handleChange = (
+      e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    ) => {
+      const next = e.target.value;
+      formRef.current[name] = next;
+      setVal(next);
+      if (onValueChange) onValueChange(next);
 
-  return (
-    <FormSelect
-      label={label}
-      name={name}
-      value={val}
-      onChange={handleChange}
-      options={options}
-      required={required}
-    />
-  );
-});
+      const hasValueNow = next.trim().length > 0;
+      if (hadValueRef.current !== hasValueNow || onValueChange) {
+        hadValueRef.current = hasValueNow;
+        onFieldPresenceChange?.();
+      }
+    };
 
-// Sub-komponen TB/BB & IMT terisolasi agar mengetik angka tidak merender ulang halaman
+    return (
+      <FormSelect
+        label={label}
+        name={name}
+        value={val}
+        onChange={handleChange}
+        options={options}
+        required={required}
+      />
+    );
+  }
+);
+
 const PeriodicBodyFields: React.FC<{
   formRef: React.MutableRefObject<WawancaraFormValues>;
-}> = React.memo(({ formRef }) => {
+  onFieldPresenceChange?: () => void;
+}> = React.memo(({ formRef, onFieldPresenceChange }) => {
   const [tb, setTb] = useState<string>(() => formRef.current.tinggiBadan || '');
   const [bb, setBb] = useState<string>(() => formRef.current.beratBadan || '');
+  const hadTbRef = useRef<boolean>(Boolean((formRef.current.tinggiBadan || '').trim()));
+  const hadBbRef = useRef<boolean>(Boolean((formRef.current.beratBadan || '').trim()));
 
   const numTb = parseFloat(tb);
   const numBb = parseFloat(bb);
@@ -228,8 +315,14 @@ const PeriodicBodyFields: React.FC<{
         type="number"
         value={tb}
         onChange={(e) => {
-          formRef.current.tinggiBadan = e.target.value;
-          setTb(e.target.value);
+          const next = e.target.value;
+          formRef.current.tinggiBadan = next;
+          setTb(next);
+          const hasNow = next.trim().length > 0;
+          if (hadTbRef.current !== hasNow) {
+            hadTbRef.current = hasNow;
+            onFieldPresenceChange?.();
+          }
         }}
         placeholder="Contoh: 165"
       />
@@ -239,8 +332,14 @@ const PeriodicBodyFields: React.FC<{
         type="number"
         value={bb}
         onChange={(e) => {
-          formRef.current.beratBadan = e.target.value;
-          setBb(e.target.value);
+          const next = e.target.value;
+          formRef.current.beratBadan = next;
+          setBb(next);
+          const hasNow = next.trim().length > 0;
+          if (hadBbRef.current !== hasNow) {
+            hadBbRef.current = hasNow;
+            onFieldPresenceChange?.();
+          }
         }}
         placeholder="Contoh: 52"
       />
@@ -260,6 +359,9 @@ const Wawancara: React.FC = () => {
   const [checkingSiswa, setCheckingSiswa] = useState(false);
   const [petugasLain, setPetugasLain] = useState(false);
   const [ekskulList, setEkskulList] = useState<string[]>([]);
+  const [stats, setStats] = useState(() =>
+    getWawancaraStats(createInitialWawancara(), 0, false)
+  );
 
   const [popup, setPopup] = useState<PopupState>({
     open: false,
@@ -287,6 +389,16 @@ const Wawancara: React.FC = () => {
 
   const formRef = useRef<WawancaraFormValues>(createInitialWawancara());
   const lookupInputRef = useRef<HTMLInputElement | null>(null);
+  const hadLookupRef = useRef<boolean>(false);
+
+  const syncProgress = useCallback(
+    (overrideEkskulCount?: number, overridePetugasLain?: boolean) => {
+      const count = overrideEkskulCount !== undefined ? overrideEkskulCount : ekskulList.length;
+      const isLain = overridePetugasLain !== undefined ? overridePetugasLain : petugasLain;
+      setStats(getWawancaraStats(formRef.current, count, isLain));
+    },
+    [ekskulList.length, petugasLain]
+  );
 
   useEffect(() => {
     if (!popup.open) return;
@@ -362,9 +474,13 @@ const Wawancara: React.FC = () => {
   };
 
   const toggleEkskul = (item: string) => {
-    setEkskulList((prev) =>
-      prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]
-    );
+    setEkskulList((prev) => {
+      const next = prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item];
+      if ((prev.length > 0) !== (next.length > 0)) {
+        syncProgress(next.length);
+      }
+      return next;
+    });
   };
 
   const validateStep = (targetStep: number): boolean => {
@@ -570,24 +686,13 @@ const Wawancara: React.FC = () => {
     );
   }
 
-  // Ganti baris `const progressPercent = step * 25;` di Wawancara.tsx dengan:
-  const isStage4Filled = Boolean(
-    formRef.current.petugasWawancara &&
-      formRef.current.motivasiSekolah &&
-      formRef.current.butaWarna
-  );
-  const progressPercent =
-    step < 4 ? (step - 1) * 25 : isStage4Filled ? 100 : 85;
-
   return (
     <div className="py-8 md:py-12 bg-slate-50 min-h-screen relative">
-      {/* Pop-Up Modal Notifikasi */}
       <WawancaraPopupModal
         popup={popup}
         onClose={() => setPopup((p) => ({ ...p, open: false }))}
       />
 
-      {/* Overlay Loading */}
       {loading && (
         <div className="fixed inset-0 z-[100] bg-slate-900/80 flex items-center justify-center p-4">
           <div className="bg-white rounded-[2.5rem] p-10 max-w-sm w-full text-center shadow-2xl">
@@ -636,8 +741,15 @@ const Wawancara: React.FC = () => {
                   type="text"
                   defaultValue=""
                   onChange={(e) => {
-                    formRef.current.nomorPendaftaran = e.target.value;
+                    const val = e.target.value;
+                    formRef.current.nomorPendaftaran = val;
                     if (siswaPreview) setSiswaPreview(null);
+
+                    const hasNow = val.trim().length > 0;
+                    if (hadLookupRef.current !== hasNow) {
+                      hadLookupRef.current = hasNow;
+                      syncProgress();
+                    }
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
@@ -701,12 +813,16 @@ const Wawancara: React.FC = () => {
               <span className="text-xs font-extrabold uppercase tracking-wider text-amber-600">
                 Tahap {step} dari 4
               </span>
-              <span className="text-xs font-bold text-slate-500">{progressPercent}% Selesai</span>
+              <span className="text-xs font-bold text-slate-600">
+                {stats.percent}% ({stats.filled}/{stats.total} isian)
+              </span>
             </div>
             <div className="w-full bg-slate-200/80 h-2 rounded-full overflow-hidden mb-4">
               <div
-                className="bg-amber-500 h-full transition-all duration-200"
-                style={{ width: `${progressPercent}%` }}
+                className={`h-full transition-all duration-200 ${
+                  stats.percent === 100 ? 'bg-emerald-500' : 'bg-amber-500'
+                }`}
+                style={{ width: `${stats.percent}%` }}
               />
             </div>
             <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
@@ -748,6 +864,7 @@ const Wawancara: React.FC = () => {
                     label="Nomor Induk Kependudukan (NIK)"
                     name="nik"
                     formRef={formRef}
+                    onFieldPresenceChange={syncProgress}
                     placeholder="16 digit angka NIK"
                     digitsOnly
                     maxLength={16}
@@ -788,12 +905,14 @@ const Wawancara: React.FC = () => {
                     label="Kewarga Negaraan"
                     name="kewarganegaraan"
                     formRef={formRef}
+                    onFieldPresenceChange={syncProgress}
                     options={KEWARGANEGARAAN_OPTIONS}
                   />
                   <FastSelect
                     label="Berkebutuhan Khusus"
                     name="berkebutuhanKhusus"
                     formRef={formRef}
+                    onFieldPresenceChange={syncProgress}
                     options={YA_TIDAK_OPTIONS}
                   />
                 </div>
@@ -803,12 +922,14 @@ const Wawancara: React.FC = () => {
                     label="Tempat Tinggal"
                     name="tempatTinggal"
                     formRef={formRef}
+                    onFieldPresenceChange={syncProgress}
                     options={TEMPAT_TINGGAL_OPTIONS}
                   />
                   <FastSelect
                     label="Moda Transportasi"
                     name="modaTransportasi"
                     formRef={formRef}
+                    onFieldPresenceChange={syncProgress}
                     options={MODA_TRANSPORTASI_OPTIONS}
                   />
                 </div>
@@ -818,6 +939,7 @@ const Wawancara: React.FC = () => {
                     label="Anak keberapa"
                     name="anakKe"
                     formRef={formRef}
+                    onFieldPresenceChange={syncProgress}
                     options={ANAK_KE_OPTIONS}
                   />
                   <div>
@@ -825,6 +947,7 @@ const Wawancara: React.FC = () => {
                       label="Jumlah Saudara Kandung"
                       name="jumlahSaudara"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={JUMLAH_SAUDARA_OPTIONS}
                     />
                     <p className="text-xs text-slate-500 -mt-3 leading-relaxed">
@@ -856,24 +979,28 @@ const Wawancara: React.FC = () => {
                       label="Keberadaan Ayah"
                       name="keberadaanAyah"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={KEBERADAAN_ORTU_OPTIONS}
                     />
                     <FastInput
                       label="Nama Ayah Kandung"
                       name="namaAyah"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       uppercase
                     />
                     <FastSelect
                       label="Pendidikan Ayah"
                       name="pendidikanAyah"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={PENDIDIKAN_OPTIONS}
                     />
                     <FastSelect
                       label="Pekerjaan Ayah"
                       name="pekerjaanAyah"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={PEKERJAAN_OPTIONS}
                     />
                     <div className="md:col-span-2">
@@ -881,6 +1008,7 @@ const Wawancara: React.FC = () => {
                         label="Penghasilan bulanan Ayah"
                         name="penghasilanAyah"
                         formRef={formRef}
+                        onFieldPresenceChange={syncProgress}
                         options={PENGHASILAN_OPTIONS}
                       />
                     </div>
@@ -894,24 +1022,28 @@ const Wawancara: React.FC = () => {
                       label="Keberadaan Ibu"
                       name="keberadaanIbu"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={KEBERADAAN_ORTU_OPTIONS}
                     />
                     <FastInput
                       label="Nama Ibu Kandung"
                       name="namaIbu"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       uppercase
                     />
                     <FastSelect
                       label="Pendidikan Ibu"
                       name="pendidikanIbu"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={PENDIDIKAN_OPTIONS}
                     />
                     <FastSelect
                       label="Pekerjaan Ibu"
                       name="pekerjaanIbu"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={PEKERJAAN_OPTIONS}
                     />
                     <div className="md:col-span-2">
@@ -919,6 +1051,7 @@ const Wawancara: React.FC = () => {
                         label="Penghasilan bulanan Ibu"
                         name="penghasilanIbu"
                         formRef={formRef}
+                        onFieldPresenceChange={syncProgress}
                         options={PENGHASILAN_OPTIONS}
                       />
                     </div>
@@ -932,6 +1065,7 @@ const Wawancara: React.FC = () => {
                       label="Sumber Pembiayaan"
                       name="sumberPembiayaan"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={SUMBER_PEMBIAYAAN_OPTIONS}
                     />
                     <p className="text-xs text-slate-500 -mt-3">
@@ -941,23 +1075,32 @@ const Wawancara: React.FC = () => {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-4">
-                    <FastInput label="Nama Wali" name="namaWali" formRef={formRef} uppercase />
+                    <FastInput
+                      label="Nama Wali"
+                      name="namaWali"
+                      formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
+                      uppercase
+                    />
                     <FastSelect
                       label="Pendidikan Wali"
                       name="pendidikanWali"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={PENDIDIKAN_OPTIONS}
                     />
                     <FastSelect
                       label="Pekerjaan Wali"
                       name="pekerjaanWali"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={PEKERJAAN_OPTIONS}
                     />
                     <FastSelect
                       label="Penghasilan bulanan Wali"
                       name="penghasilanWali"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={PENGHASILAN_OPTIONS}
                     />
                     <div className="md:col-span-2">
@@ -966,6 +1109,7 @@ const Wawancara: React.FC = () => {
                         name="teleponOrtuWali"
                         type="tel"
                         formRef={formRef}
+                        onFieldPresenceChange={syncProgress}
                         placeholder="08xxxxxxxxxx"
                         digitsOnly
                         maxLength={15}
@@ -1003,18 +1147,21 @@ const Wawancara: React.FC = () => {
                       label="Penerima KKS (Kartu Keluarga Sejahtera)"
                       name="penerimaKKS"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={BANTUAN_OPTIONS}
                     />
                     <FastSelect
                       label="Penerima KPS/PKH (Kartu Perlindungan Sosial/Program Keluarga Harapan)"
                       name="penerimaKPS"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={BANTUAN_OPTIONS}
                     />
                     <FastSelect
                       label="Penerima KIP (Kartu Indonesia Pintar)"
                       name="penerimaKIP"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={BANTUAN_OPTIONS}
                     />
                   </div>
@@ -1023,6 +1170,7 @@ const Wawancara: React.FC = () => {
                       label="Nama tertera di KIP (Bagi yang memiliki)"
                       name="namaKIP"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       uppercase
                       placeholder="Isi sesuai nama di kartu KIP (jika ada)"
                     />
@@ -1085,13 +1233,17 @@ const Wawancara: React.FC = () => {
                 <section>
                   <SectionTitle number="07" title="Data Periodik, Motivasi & Pemeriksaan" />
 
-                  <PeriodicBodyFields formRef={formRef} />
+                  <PeriodicBodyFields
+                    formRef={formRef}
+                    onFieldPresenceChange={syncProgress}
+                  />
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <FastSelect
                       label="Jarak tempat tinggal ke sekolah"
                       name="jarakSekolah"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={JARAK_SEKOLAH_OPTIONS}
                     />
                     <FastInput
@@ -1099,18 +1251,21 @@ const Wawancara: React.FC = () => {
                       name="waktuTempuh"
                       type="number"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       placeholder="Contoh: 15"
                     />
                     <FastSelect
                       label="Motivasi Sekolah di SMK Dwija Praja"
                       name="motivasiSekolah"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={MOTIVASI_OPTIONS}
                     />
                     <FastSelect
                       label="Buta Warna"
                       name="butaWarna"
                       formRef={formRef}
+                      onFieldPresenceChange={syncProgress}
                       options={BUTA_WARNA_OPTIONS}
                     />
                   </div>
@@ -1125,7 +1280,9 @@ const Wawancara: React.FC = () => {
                       formRef={formRef}
                       options={PETUGAS_WAW_LIST}
                       onValueChange={(val) => {
-                        setPetugasLain(val === 'Yang lain');
+                        const isLain = val === 'Yang lain';
+                        setPetugasLain(isLain);
+                        syncProgress(undefined, isLain);
                       }}
                     />
 
@@ -1134,6 +1291,7 @@ const Wawancara: React.FC = () => {
                         label="Nama Petugas Wawancara (Yang lain)"
                         name="petugasLainnya"
                         formRef={formRef}
+                        onFieldPresenceChange={syncProgress}
                         uppercase
                         placeholder="Masukkan nama petugas wawancara"
                       />
