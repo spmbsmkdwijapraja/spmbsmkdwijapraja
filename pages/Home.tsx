@@ -132,30 +132,38 @@ const Home: React.FC = () => {
               dibuka. Daftarkan putra-putri Anda melalui sistem online kami yang
               terintegrasi dan modern.
             </p>
-            <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-4">
+
+            {/* 2 Tombol Utama Terfokus */}
+            <div className="flex flex-col sm:flex-row justify-center gap-3.5 max-w-xl mx-auto">
               <Link
                 to="/register"
-                className="px-8 py-4 bg-blue-600 text-white rounded-2xl font-bold text-lg hover:bg-blue-500 shadow-2xl shadow-blue-600/30 transition transform hover:-translate-y-1 active:scale-95"
+                className="flex-1 px-8 py-4 bg-blue-600 text-white rounded-2xl font-extrabold text-base md:text-lg hover:bg-blue-500 shadow-2xl shadow-blue-600/30 transition transform hover:-translate-y-0.5 active:scale-95"
               >
-                Daftar Sekarang
-              </Link>
-              <Link
-                to="/wawancara"
-                className="px-8 py-4 bg-amber-500 text-slate-950 rounded-2xl font-extrabold text-lg hover:bg-amber-400 shadow-2xl shadow-amber-500/30 transition transform hover:-translate-y-1 active:scale-95"
-              >
-                Wawancara
+                Daftar Sekarang →
               </Link>
               <Link
                 to="/cek-status"
-                className="px-8 py-4 bg-emerald-600 text-white rounded-2xl font-bold text-lg hover:bg-emerald-500 shadow-2xl shadow-emerald-600/25 transition transform hover:-translate-y-1 active:scale-95"
+                className="flex-1 px-8 py-4 bg-white/10 backdrop-blur-md text-white border border-white/25 rounded-2xl font-bold text-base md:text-lg hover:bg-white/20 shadow-xl transition transform hover:-translate-y-0.5 active:scale-95"
               >
-                Cek Status & Bukti
+                Cek Status &amp; Bukti
               </Link>
-              <button
-                onClick={scrollToProsedur}
-                className="px-8 py-4 bg-white/10 backdrop-blur-md text-white border border-white/20 rounded-2xl font-bold text-lg hover:bg-white/20 shadow-xl transition transform hover:-translate-y-1 active:scale-95"
+            </div>
+
+            {/* Tautan Sekunder */}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm font-semibold text-slate-300">
+              <Link
+                to="/wawancara"
+                className="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 underline underline-offset-4 transition"
               >
-                Lihat Prosedur
+                Sudah daftar? Lanjut Tes Wawancara
+              </Link>
+              <span className="text-slate-600 hidden sm:inline">•</span>
+              <button
+                type="button"
+                onClick={scrollToProsedur}
+                className="hover:text-white underline underline-offset-4 transition"
+              >
+                Lihat Alur Pendaftaran
               </button>
             </div>
           </div>
@@ -167,34 +175,36 @@ const Home: React.FC = () => {
       {/* Stats Section */}
       <section className="relative -mt-10 z-20">
         <div className="container mx-auto px-4">
-          <div className="bg-blue-600 rounded-[2.5rem] p-8 md:p-12 shadow-2xl shadow-blue-600/40">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center text-white">
-              <div className="space-y-1">
-                <div className="text-3xl md:text-4xl font-black">3000+</div>
-                <div className="text-xs md:text-sm text-blue-100 font-bold tracking-widest">
-                  Lulusan Terserap Dunia Kerja
+          <div className="bg-blue-600 rounded-[2.5rem] p-7 md:p-11 shadow-2xl shadow-blue-600/40">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 text-center text-white items-center">
+              <div className="space-y-1.5">
+                <div className="text-3xl md:text-4xl font-black leading-none">3000+</div>
+                <div className="text-xs md:text-sm text-blue-100 font-bold">
+                  Lulusan Terserap Kerja
                 </div>
               </div>
-              <div className="space-y-1">
-                <div className="text-3xl md:text-4xl font-black">25+</div>
-                <div className="text-xs md:text-sm text-blue-100 font-bold tracking-widest">
-                  Mitra Industri & Dunia Usaha
+              <div className="space-y-1.5">
+                <div className="text-3xl md:text-4xl font-black leading-none">25+</div>
+                <div className="text-xs md:text-sm text-blue-100 font-bold">
+                  Mitra Industri &amp; DUDI
                 </div>
               </div>
-              <div className="space-y-1">
-                <div className="text-3xl md:text-4xl font-black">Rp 0</div>
-                <div className="text-xs md:text-sm text-blue-100 font-bold tracking-widest">
+              <div className="space-y-1.5">
+                <div className="text-3xl md:text-4xl font-black leading-none">Rp 0</div>
+                <div className="text-xs md:text-sm text-blue-100 font-bold">
                   Bebas Uang Gedung
                 </div>
               </div>
-              <div className="space-y-1 flex flex-col items-center justify-center">
-                <img
-                  src="https://lh3.googleusercontent.com/d/1GPbGe-8CYDdDI1sU74qQ6HaTXkQF46ln=s0"
-                  alt="Logo Jawa Tengah"
-                  className="h-10 md:h-11 w-auto object-contain drop-shadow-sm"
-                />
-                <div className="text-xs md:text-sm text-blue-100 font-bold tracking-widest">
-                  Sekolah Mitra Jawa Tengah
+              <div className="space-y-1.5 flex flex-col items-center justify-center">
+                <div className="h-9 md:h-10 flex items-center justify-center">
+                  <img
+                    src="https://lh3.googleusercontent.com/d/1GPbGe-8CYDdDI1sU74qQ6HaTXkQF46ln=s0"
+                    alt="Logo Jawa Tengah"
+                    className="h-9 md:h-10 w-auto object-contain drop-shadow-sm"
+                  />
+                </div>
+                <div className="text-xs md:text-sm text-blue-100 font-bold">
+                  Sekolah Mitra Jateng
                 </div>
               </div>
             </div>
@@ -408,7 +418,7 @@ const Home: React.FC = () => {
                 </li>
                 <li>
                   <Link to="/cek-status" className="hover:text-emerald-400 transition">
-                    Cek Status & Unduh Bukti PDF
+                    Cek Status &amp; Unduh Bukti PDF
                   </Link>
                 </li>
                 <li>
