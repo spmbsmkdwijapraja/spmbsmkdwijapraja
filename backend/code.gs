@@ -1,5 +1,5 @@
 // ============================================================================
-// KONFIGURASI TERPUSAT (WEB APP + AUTO PDF + ANTI DUPLIKAT + PEMULIHAN LINK)
+// KONFIGURASI TERPUSAT (WEB APP + AUTO PDF + ANTI DUPLIKAT + AUTO SYNC)
 // ============================================================================
 const CONFIG = {
   SPREADSHEET_ID: '10zz1-o3W-KNZHDp-DiJugVUu4G2gxxF-GnQgWqj5p7s',
@@ -123,8 +123,8 @@ const WAWANCARA_TAG_MAP = {
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('SPMB SMK DP')
-    .addItem('🔄 Pulihkan Link & PDF Pendaftaran (AP-AS)', 'pulihkanPdfPendaftaran')
-    .addItem('🔄 Pulihkan Link & PDF Wawancara (BZ-CC)', 'pulihkanPdfWawancara')
+    .addItem('🔄 Sinkron & Pulihkan PDF Pendaftaran (AP-AS)', 'pulihkanPdfPendaftaran')
+    .addItem('🔄 Sinkron & Pulihkan PDF Wawancara (BZ-CC)', 'pulihkanPdfWawancara')
     .addSeparator()
     .addItem('📝 Generate PDF Pendaftaran (Input Baris)', 'generatePdfPendaftaranByInput')
     .addItem('📝 Generate PDF Wawancara (Input Baris)', 'generatePdfWawancaraByInput')
@@ -158,7 +158,13 @@ function setup() {
       .forSpreadsheet(ss)
       .onEdit()
       .create();
-    Logger.log('✅ Trigger handleEdit aktif (Auto PDF Wawancara + Auto Pulihkan AP-AS/BZ-CC)');
+    Logger.log('✅ Trigger handleEdit aktif (Auto Regenerate saat sel diedit)');
+
+    ScriptApp.newTrigger('handleChange')
+      .forSpreadsheet(ss)
+      .onChange()
+      .create();
+    Logger.log('✅ Trigger handleChange aktif (Auto Regenerate saat baris dihapus/disisipkan)');
 
     try {
       SpreadsheetApp.getUi().alert(
@@ -166,9 +172,9 @@ function setup() {
         'Fitur aktif:\n\n' +
         '1. Anti Duplikat otomatis saat Google Form submit\n' +
         '2. Auto PDF Pendaftaran saat Form / Web App submit\n' +
-        '3. Auto PDF Wawancara saat kolom Petugas Wawancara diisi\n' +
-        '4. Auto pulihkan link & PDF jika kolom AP-AS atau BZ-CC terhapus\n' +
-        '5. Generate PDF manual via input nomor baris',
+        '3. Auto Regenerate PDF + Hapus file lama saat data diedit (tanpa hapus AP-AS/BZ-CC)\n' +
+        '4. Auto Regenerate PDF + Hapus file lama saat baris dihapus / nomor urut bergeser\n' +
+        '5. Auto pulihkan link & PDF jika kolom AP-AS atau BZ-CC terhapus',
         SpreadsheetApp.getUi().ButtonSet.OK
       );
     } catch (e) {}
@@ -359,6 +365,28 @@ function findRowByValue(sheet, headerName, searchValue, headerRow) {
     }
   }
   return -1;
+}
+
+/**
+ * Membuang file PDF lama di Google Drive ke Sampah berdasarkan File ID atau URL.
+ */
+function trashFileByIdOrUrl_(fileId, fileUrl, excludeFileId) {
+  let targetId = (fileId || "").toString().trim();
+  if (!targetId && fileUrl) {
+    const match = String(fileUrl).match(/\/d\/([a-zA-Z0-9_-]+)|[?&]id=([a-zA-Z0-9_-]+)/);
+    if (match) targetId = match[1] || match[2] || "";
+  }
+  if (!targetId || targetId === excludeFileId) return;
+
+  try {
+    const oldFile = DriveApp.getFileById(targetId);
+    if (!oldFile.isTrashed()) {
+      oldFile.setTrashed(true);
+      Logger.log('🗑️ File PDF lama dihapus ke Sampah: ' + oldFile.getName() + ' (' + targetId + ')');
+    }
+  } catch (e) {
+    Logger.log('Info hapus file lama (' + targetId + '): ' + e.message);
+  }
 }
 
 // ============================================================================
@@ -610,7 +638,75 @@ function buildWawancaraPdf(savedRow, fallbackData, studentMatched, nowDate) {
   );
 }
 
-// Helper berbasis Header Mapping (untuk Generate Manual / Form Submit / OnEdit)
+/**
+ * Regenerate 1 baris PENDAFTARAN, hapus file lama di Drive jika ada, dan update kolom AP-AS.
+ */
+function regeneratePdfPendaftaranRow_(sheet, rowNum, statusPrefix) {
+  const maxCol = Math.max(sheet.getLastColumn(), 45);
+  const row = sheet.getRange(rowNum, 1, 1, maxCol).getValues()[0];
+  const oldFileId = (row[41] || "").toString().trim();
+  const oldFileUrl = (row[42] || "").toString().trim();
+
+  // Jika data baris dikosongkan user, hapus PDF lama dan bersihkan kolom AP-AS
+  if (!row[3] || !row[6] || String(row[6]).trim() === "") {
+    trashFileByIdOrUrl_(oldFileId, oldFileUrl, "");
+    sheet.getRange(rowNum, 42, 1, 4).clearContent();
+    return null;
+  }
+
+  const urutNumber = parseInt(row[5], 10) || extractRegSequenceInt(row[4]) || (rowNum - 1);
+  const pdfInfo = buildPendaftaranPdf(row, {}, urutNumber);
+
+  // Hapus file PDF lama dari Drive jika ID-nya berbeda
+  trashFileByIdOrUrl_(oldFileId, oldFileUrl, pdfInfo.fileId);
+
+  const safeLabel = pdfInfo.fileName.replace(/"/g, '');
+  const prefix = statusPrefix || "PDF auto-updated at ";
+  sheet.getRange(rowNum, 42, 1, 4).setValues([[
+    pdfInfo.fileId,
+    pdfInfo.fileUrl,
+    '=HYPERLINK("' + pdfInfo.fileUrl + '";"' + safeLabel + '")',
+    prefix + new Date().toLocaleString('id-ID')
+  ]]);
+
+  return pdfInfo;
+}
+
+/**
+ * Regenerate 1 baris WAWANCARA, hapus file lama di Drive jika ada, dan update kolom BZ-CC.
+ */
+function regeneratePdfWawancaraRow_(sheet, rowNum, statusPrefix) {
+  const maxCol = Math.max(sheet.getLastColumn(), 81);
+  const row = sheet.getRange(rowNum, 1, 1, maxCol).getValues()[0];
+  const oldFileId = (row[77] || "").toString().trim();
+  const oldFileUrl = (row[78] || "").toString().trim();
+
+  // Jika data baris dikosongkan user, hapus PDF lama dan bersihkan kolom BZ-CC
+  if (!row[0] || !row[56] || String(row[56]).trim() === "") {
+    trashFileByIdOrUrl_(oldFileId, oldFileUrl, "");
+    sheet.getRange(rowNum, 78, 1, 4).clearContent();
+    return null;
+  }
+
+  const nowDate = row[0] instanceof Date ? row[0] : new Date();
+  const pdfInfo = buildWawancaraPdf(row, {}, null, nowDate);
+
+  // Hapus file PDF lama dari Drive jika ID-nya berbeda
+  trashFileByIdOrUrl_(oldFileId, oldFileUrl, pdfInfo.fileId);
+
+  const safeLabel = pdfInfo.fileName.replace(/"/g, '');
+  const prefix = statusPrefix || "PDF auto-updated at ";
+  sheet.getRange(rowNum, 78, 1, 4).setValues([[
+    pdfInfo.fileId,
+    pdfInfo.fileUrl,
+    '=HYPERLINK("' + pdfInfo.fileUrl + '";"' + safeLabel + '")',
+    prefix + new Date().toLocaleString('id-ID')
+  ]]);
+
+  return pdfInfo;
+}
+
+// Helper berbasis Header Mapping (untuk Generate Manual)
 function processTemplate(templateId, tagMap, dataRow, sheet, headerRow) {
   if (!templateId || templateId.indexOf('PASTE_ID') >= 0) {
     throw new Error('Template ID belum di-setting!');
@@ -721,9 +817,13 @@ function cariFilePdfDiFolder(folderId, regNo, namaSiswa) {
         seqPadded &&
         new RegExp("(^|[^0-9])" + seqPadded + "([^0-9]|$)").test(fileName);
 
-      let score = 1;
+      // Wajib cocok nomor pendaftaran/urutan jika regNo tersedia agar file nomor lama tidak terpakai
+      let score = 0;
       if (matchExactReg) score = 3;
       else if (matchSeqReg) score = 2;
+      else if (!regLower) score = 1;
+
+      if (score === 0) continue;
 
       const updated = file.getLastUpdated().getTime();
       if (score > bestScore || (score === bestScore && updated >= latestTime)) {
@@ -1441,7 +1541,7 @@ function handleAddToStatusSheet(payload) {
 }
 
 // ============================================================================
-// TRIGGER: FORM SUBMIT (ANTI DUPLIKAT + AUTO PDF) & ON EDIT
+// TRIGGER: FORM SUBMIT, ON EDIT (EDIT SEL), & ON CHANGE (HAPUS/SISIP BARIS)
 // ============================================================================
 function handleFormSubmit(e) {
   const lock = LockService.getScriptLock();
@@ -1513,8 +1613,8 @@ function handleFormSubmit(e) {
     // STEP 2: GENERATE PDF PENDAFTARAN & ISI KOLOM AP-AS
     SpreadsheetApp.flush();
     try {
-      const pdfPendaftaran = generatePdfPendaftaran(actualRow);
-      if (pdfPendaftaran) Logger.log('✅ PDF Pendaftaran: ' + pdfPendaftaran.getName());
+      const pdfInfo = regeneratePdfPendaftaranRow_(sheetPendaftaran, actualRow, 'PDF created via Form Submit at ');
+      if (pdfInfo) Logger.log('✅ PDF Pendaftaran: ' + pdfInfo.fileName);
     } catch (pdfErr) {
       Logger.log('⚠️ PDF Pendaftaran gagal: ' + pdfErr.message);
     }
@@ -1526,57 +1626,221 @@ function handleFormSubmit(e) {
   }
 }
 
+/**
+ * Trigger otomatis saat ada sel yang diedit manual:
+ * - Edit kolom A-AO di PENDAFTARAN -> langsung regenerate PDF + hapus file lama di Drive
+ * - Edit kolom A-BY di WAWANCARA (jika Petugas Wawancara terisi / PDF sudah ada) -> langsung regenerate PDF + hapus file lama
+ * - Hapus kolom AP-AS atau BZ-CC -> pulihkan otomatis
+ */
 function handleEdit(e) {
   if (!e || !e.range) return;
 
-  // 1. Pulihkan otomatis jika kolom link/PDF (AP-AS atau BZ-CC) dihapus
-  autoPulihkanSaatDihapus(e);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) return;
 
-  // 2. Auto-generate PDF Wawancara saat kolom 'Petugas Wawancara' diisi manual
   try {
+    SpreadsheetApp.flush(); // Pastikan rumus seperti NO. PENDAFTARAN sudah terhitung ulang
+
     const range = e.range;
     const sheet = range.getSheet();
+    const sheetName = sheet.getName();
+    const startCol = range.getColumn();
+    const endCol = startCol + range.getNumColumns() - 1;
+    const startRow = Math.max(range.getRow(), CONFIG.FIRST_DATA_ROW);
+    const endRow = range.getLastRow();
 
-    if (sheet.getName() !== CONFIG.SHEET_WAWANCARA) return;
+    if (endRow < CONFIG.FIRST_DATA_ROW) return;
 
-    const colIndex = range.getColumn();
-    const rowIndex = range.getRow();
-    if (rowIndex < CONFIG.FIRST_DATA_ROW) return;
-
-    const headers = sheet.getRange(CONFIG.HEADER_ROW, 1, 1, sheet.getLastColumn()).getValues()[0];
-    const editedHeader = headers[colIndex - 1];
-    if (String(editedHeader).trim() !== 'Petugas Wawancara') return;
-
-    const petugas = e.value;
-    if (!petugas || String(petugas).trim() === '') return;
-
-    const nama = getValueByHeader(sheet, rowIndex, 'Nama', CONFIG.HEADER_ROW);
-    const noPendaftaran = getValueByHeader(sheet, rowIndex, 'No Pendaf', CONFIG.HEADER_ROW);
-    if (!nama) return;
-
-    const folder = getWawancaraFolder();
-    const pdfName = String(nama).trim() + ' - ' + String(noPendaftaran).trim() + '.pdf';
-    const files = folder.getFilesByName(pdfName);
-    if (files.hasNext()) {
-      Logger.log('PDF Wawancara sudah ada: ' + pdfName + ', skip.');
+    // ------------------------------------------------------------------------
+    // 1. SHEET PENDAFTARAN
+    // ------------------------------------------------------------------------
+    if (sheetName === CONFIG.SHEET_PENDAFTARAN) {
+      // Jika user mengedit data siswa (kolom A sampai AO / kolom 1..41)
+      if (startCol <= 41) {
+        let updatedCount = 0;
+        for (let r = startRow; r <= endRow; r++) {
+          const pdfInfo = regeneratePdfPendaftaranRow_(sheet, r, 'PDF auto-updated on edit at ');
+          if (pdfInfo) updatedCount++;
+        }
+        SpreadsheetApp.flush();
+        if (updatedCount > 0) {
+          try {
+            getSpreadsheet().toast(
+              updatedCount + ' PDF Pendaftaran diperbarui otomatis & file lama dihapus!',
+              '✅ Auto Update PDF',
+              8
+            );
+          } catch (toastErr) {}
+        }
+      } else if (endCol >= 42 && startCol <= 45) {
+        // Jika kolom AP-AS dihapus manual -> pulihkan otomatis
+        pulihkanRentangPendaftaran(sheet, startRow, endRow);
+      }
       return;
     }
 
-    Logger.log('🔄 Auto-generate PDF Wawancara baris ' + rowIndex + ' (Petugas: ' + petugas + ')');
-    const pdfWawancara = generatePdfWawancara(rowIndex);
-    if (pdfWawancara) {
-      Logger.log('✅ Auto PDF Wawancara: ' + pdfWawancara.getName());
+    // ------------------------------------------------------------------------
+    // 2. SHEET WAWANCARA
+    // ------------------------------------------------------------------------
+    if (sheetName === CONFIG.SHEET_WAWANCARA) {
+      // Jika user mengedit data wawancara (kolom A sampai BY / kolom 1..77)
+      if (startCol <= 77) {
+        let updatedCount = 0;
+        for (let r = startRow; r <= endRow; r++) {
+          const petugas = (sheet.getRange(r, 54).getValue() || "").toString().trim();
+          const existingDocId = (sheet.getRange(r, 78).getValue() || "").toString().trim();
+
+          // Generate jika Petugas Wawancara sudah diisi ATAU baris ini sebelumnya memang sudah punya PDF
+          if (petugas !== "" || existingDocId !== "") {
+            const pdfInfo = regeneratePdfWawancaraRow_(sheet, r, 'PDF auto-updated on edit at ');
+            if (pdfInfo) updatedCount++;
+          }
+        }
+        SpreadsheetApp.flush();
+        if (updatedCount > 0) {
+          try {
+            getSpreadsheet().toast(
+              updatedCount + ' PDF Wawancara diperbarui otomatis & file lama dihapus!',
+              '✅ Auto Update PDF',
+              8
+            );
+          } catch (toastErr) {}
+        }
+      } else if (endCol >= 78 && startCol <= 81) {
+        // Jika kolom BZ-CC dihapus manual -> pulihkan otomatis
+        pulihkanRentangWawancara(sheet, startRow, endRow);
+      }
+    }
+  } catch (error) {
+    Logger.log('ERROR handleEdit: ' + error.toString());
+  } finally {
+    try { lock.releaseLock(); } catch (err) {}
+  }
+}
+
+/**
+ * Installable Trigger onChange:
+ * Menangkap perubahan struktur baris seperti REMOVE_ROW (hapus baris) atau INSERT_ROW (sisip baris)
+ * yang membuat rumus NO. PENDAFTARAN berubah (misal 111/DKV -> 001/DKV).
+ */
+function handleChange(e) {
+  if (!e) return;
+  const changeType = e.changeType || "";
+
+  // EDIT sel tunggal sudah ditangani oleh handleEdit agar tidak dobel eksekusi
+  if (changeType === "EDIT") return;
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return;
+
+  try {
+    SpreadsheetApp.flush(); // Pastikan rumus NO. PENDAFTARAN / No Pendaf sudah berubah dulu
+    const ss = getSpreadsheet();
+
+    const sheetPendaftaran = ss.getSheetByName(CONFIG.SHEET_PENDAFTARAN);
+    const updatedP = sinkronkanPdfPendaftaranBerubah_(sheetPendaftaran);
+
+    const sheetWawancara = ss.getSheetByName(CONFIG.SHEET_WAWANCARA);
+    const updatedW = sinkronkanPdfWawancaraBerubah_(sheetWawancara);
+
+    const totalUpdated = updatedP + updatedW;
+    if (totalUpdated > 0) {
       try {
-        getSpreadsheet().toast(
-          'PDF Wawancara otomatis dibuat!\n' + nama,
-          '✅ Auto PDF',
+        ss.toast(
+          totalUpdated + ' PDF diperbarui otomatis setelah perubahan baris & file lama dihapus!',
+          '✅ Auto Sync PDF',
           10
         );
       } catch (toastErr) {}
     }
   } catch (error) {
-    Logger.log('ERROR handleEdit: ' + error.toString());
+    Logger.log('ERROR handleChange: ' + error.toString());
+  } finally {
+    try { lock.releaseLock(); } catch (err) {}
   }
+}
+
+/**
+ * Mengecek seluruh baris PENDAFTARAN: jika label di kolom AR (misal "JOHN - 111/DKV")
+ * berbeda dengan Nama + NO. PENDAFTARAN terbaru (misal "JOHN - 001/DKV"),
+ * otomatis generate PDF baru dan hapus file lama dari Drive.
+ */
+function sinkronkanPdfPendaftaranBerubah_(sheet) {
+  if (!sheet) return 0;
+  const lastRow = sheet.getLastRow();
+  if (lastRow < CONFIG.FIRST_DATA_ROW) return 0;
+
+  const numRows = lastRow - CONFIG.FIRST_DATA_ROW + 1;
+  const maxCol = Math.max(sheet.getLastColumn(), 45);
+  const values = sheet.getRange(CONFIG.FIRST_DATA_ROW, 1, numRows, maxCol).getValues();
+  const displayValues = sheet.getRange(CONFIG.FIRST_DATA_ROW, 1, numRows, maxCol).getDisplayValues();
+  let updated = 0;
+
+  for (let i = 0; i < values.length; i++) {
+    const row = values[i];
+    const disp = displayValues[i];
+    if (!row[3] || !row[6]) continue;
+
+    const rowNum = CONFIG.FIRST_DATA_ROW + i;
+    const urutNumber = parseInt(row[5], 10) || extractRegSequenceInt(row[4]) || (rowNum - 1);
+    const seqStr = (disp[4] || row[4] || formatSeqThreeDigits(urutNumber)).toString().trim();
+    const regNo = (disp[38] || row[38] || (seqStr + "/" + getKodeJurusan(row[24]))).toString().trim();
+    const nama = (row[6] || "").toString().trim().toUpperCase();
+
+    const expectedLabel = nama + " - " + regNo;
+    const currentLabel = (disp[43] || "").toString().trim();
+    const hasFileId = Boolean((row[41] || "").toString().trim());
+
+    // Jika label tidak cocok dengan nomor pendaftaran terbaru ATAU link belum ada -> regenerate!
+    if (!hasFileId || currentLabel !== expectedLabel) {
+      const pdfInfo = regeneratePdfPendaftaranRow_(sheet, rowNum, 'PDF auto-synced on row change at ');
+      if (pdfInfo) updated++;
+    }
+  }
+
+  if (updated > 0) SpreadsheetApp.flush();
+  return updated;
+}
+
+/**
+ * Mengecek seluruh baris WAWANCARA: jika label di kolom CB berbeda dengan
+ * Nama + No Pendaf terbaru, otomatis generate PDF baru dan hapus file lama dari Drive.
+ */
+function sinkronkanPdfWawancaraBerubah_(sheet) {
+  if (!sheet) return 0;
+  const lastRow = sheet.getLastRow();
+  if (lastRow < CONFIG.FIRST_DATA_ROW) return 0;
+
+  const numRows = lastRow - CONFIG.FIRST_DATA_ROW + 1;
+  const maxCol = Math.max(sheet.getLastColumn(), 81);
+  const values = sheet.getRange(CONFIG.FIRST_DATA_ROW, 1, numRows, maxCol).getValues();
+  const displayValues = sheet.getRange(CONFIG.FIRST_DATA_ROW, 1, numRows, maxCol).getDisplayValues();
+  let updated = 0;
+
+  for (let i = 0; i < values.length; i++) {
+    const row = values[i];
+    const disp = displayValues[i];
+    if (!row[0] || !row[56]) continue;
+
+    const petugas = (row[53] || "").toString().trim();
+    const hasFileId = Boolean((row[77] || "").toString().trim());
+    if (!hasFileId && petugas === "") continue;
+
+    const rowNum = CONFIG.FIRST_DATA_ROW + i;
+    const regNoFull = (disp[76] || row[76] || disp[1] || row[1] || "").toString().trim();
+    const namaSiswa = (row[56] || "").toString().trim().toUpperCase();
+
+    const expectedLabel = namaSiswa + " - " + regNoFull;
+    const currentLabel = (disp[79] || "").toString().trim();
+
+    if (!hasFileId || currentLabel !== expectedLabel) {
+      const pdfInfo = regeneratePdfWawancaraRow_(sheet, rowNum, 'PDF auto-synced on row change at ');
+      if (pdfInfo) updated++;
+    }
+  }
+
+  if (updated > 0) SpreadsheetApp.flush();
+  return updated;
 }
 
 // ============================================================================
@@ -1763,13 +2027,19 @@ function removeExistingDuplicates() {
   rowsToDelete.sort(function (a, b) { return b - a; });
   for (let d = 0; d < rowsToDelete.length; d++) {
     try {
+      const oldId = (sheet.getRange(rowsToDelete[d], 42).getValue() || "").toString().trim();
+      const oldUrl = (sheet.getRange(rowsToDelete[d], 43).getValue() || "").toString().trim();
+      trashFileByIdOrUrl_(oldId, oldUrl, "");
       sheet.deleteRow(rowsToDelete[d]);
     } catch (e) {
       Logger.log('❌ Gagal hapus baris ' + rowsToDelete[d] + ': ' + e);
     }
   }
 
-  SpreadsheetApp.getUi().alert('Hapus Duplikat', '✅ ' + rowsToDelete.length + ' baris duplikat dihapus!', SpreadsheetApp.getUi().ButtonSet.OK);
+  SpreadsheetApp.flush();
+  sinkronkanPdfPendaftaranBerubah_(sheet);
+
+  SpreadsheetApp.getUi().alert('Hapus Duplikat', '✅ ' + rowsToDelete.length + ' baris duplikat dihapus & nomor urut PDF disinkronkan!', SpreadsheetApp.getUi().ButtonSet.OK);
 }
 
 // ============================================================================
@@ -1788,12 +2058,16 @@ function generatePdfPendaftaran(rowIndex) {
 
   const nama = getValueByHeader(sheet, rowIndex, 'Nama Lengkap', CONFIG.HEADER_ROW);
   const noPendaftaran = getValueByHeader(sheet, rowIndex, 'NO. PENDAFTARAN', CONFIG.HEADER_ROW);
-
   if (!nama || String(nama).trim() === '') return null;
+
+  const oldFileId = (sheet.getRange(rowIndex, 42).getValue() || "").toString().trim();
+  const oldFileUrl = (sheet.getRange(rowIndex, 43).getValue() || "").toString().trim();
 
   const tempDocId = processTemplate(CONFIG.TEMPLATE_PENDAFTARAN_ID, PENDAFTARAN_TAG_MAP, rowIndex, sheet, CONFIG.HEADER_ROW);
   const fileName = String(nama).trim().toUpperCase() + ' - ' + String(noPendaftaran).trim();
   const pdfFile = convertToPdf(tempDocId, fileName, getPendaftaranFolder());
+
+  trashFileByIdOrUrl_(oldFileId, oldFileUrl, pdfFile.getId());
 
   // Sinkronkan link & status ke kolom AP–AS (kolom 42–45)
   const safeLabel = fileName.replace(/"/g, '');
@@ -1903,12 +2177,16 @@ function generatePdfWawancara(rowIndex) {
 
   const nama = getValueByHeader(sheet, rowIndex, 'Nama', CONFIG.HEADER_ROW);
   const noPendaftaran = getValueByHeader(sheet, rowIndex, 'No Pendaf', CONFIG.HEADER_ROW);
-
   if (!nama || String(nama).trim() === '') return null;
+
+  const oldFileId = (sheet.getRange(rowIndex, 78).getValue() || "").toString().trim();
+  const oldFileUrl = (sheet.getRange(rowIndex, 79).getValue() || "").toString().trim();
 
   const tempDocId = processTemplate(CONFIG.TEMPLATE_WAWANCARA_ID, WAWANCARA_TAG_MAP, rowIndex, sheet, CONFIG.HEADER_ROW);
   const fileName = String(nama).trim().toUpperCase() + ' - ' + String(noPendaftaran).trim();
   const pdfFile = convertToPdf(tempDocId, fileName, getWawancaraFolder());
+
+  trashFileByIdOrUrl_(oldFileId, oldFileUrl, pdfFile.getId());
 
   // Sinkronkan link & status ke kolom BZ–CC (kolom 78–81)
   const safeLabel = fileName.replace(/"/g, '');
@@ -2071,30 +2349,39 @@ function generateAllBoth() {
 }
 
 // ============================================================================
-// PEMULIHAN MANUAL (MENU) & OTOMATIS SAAT DIHAPUS (ON EDIT TRIGGER)
+// PEMULIHAN & SINKRONISASI MANUAL (MENU)
 // ============================================================================
 function pulihkanRentangPendaftaran(sheet, startRow, endRow) {
   const numRows = endRow - startRow + 1;
   const maxCol = Math.max(sheet.getLastColumn(), 45);
   const data = sheet.getRange(startRow, 1, numRows, maxCol).getValues();
+  const displayData = sheet.getRange(startRow, 1, numRows, maxCol).getDisplayValues();
   const formulasAR = sheet.getRange(startRow, 44, numRows, 1).getFormulas();
   let dipulihkan = 0;
 
   for (let i = 0; i < data.length; i++) {
     const row = data[i];
+    const disp = displayData[i];
     if (!row[3]) continue; // Lewati baris kosong (Timestamp kolom D kosong)
-    if (row[41] && row[42] && row[44] && formulasAR[i][0]) continue;
 
     const rowNum = startRow + i;
     const urutNumber = parseInt(row[5], 10) || extractRegSequenceInt(row[4]) || (rowNum - 1);
-    const seqStr = (row[4] || formatSeqThreeDigits(urutNumber)).toString().trim();
-    const regNo = (row[38] || (seqStr + "/" + getKodeJurusan(row[24]))).toString().trim();
+    const seqStr = (disp[4] || row[4] || formatSeqThreeDigits(urutNumber)).toString().trim();
+    const regNo = (disp[38] || row[38] || (seqStr + "/" + getKodeJurusan(row[24]))).toString().trim();
     const nama = (row[6] || "").toString().trim().toUpperCase();
+    const expectedLabel = nama + " - " + regNo;
+    const currentLabel = (disp[43] || "").toString().trim();
 
+    // Lewati hanya jika kolom AP-AS lengkap DAN labelnya sudah sesuai dengan nomor terbaru
+    if (row[41] && row[42] && row[44] && formulasAR[i][0] && currentLabel === expectedLabel) continue;
+
+    const oldFileId = (row[41] || "").toString().trim();
+    const oldFileUrl = (row[42] || "").toString().trim();
     const existingFile = cariFilePdfDiFolder(FOLDER_BUKTI_PENDAFTARAN, regNo, nama);
+
     let fileId = "";
     let fileUrl = "";
-    let fileName = nama + " - " + regNo;
+    let fileName = expectedLabel;
     let statusMsg = "";
 
     if (existingFile) {
@@ -2112,6 +2399,8 @@ function pulihkanRentangPendaftaran(sheet, startRow, endRow) {
       fileName = pdfInfo.fileName;
       statusMsg = "Regenerated PDF at " + new Date().toLocaleString('id-ID');
     }
+
+    trashFileByIdOrUrl_(oldFileId, oldFileUrl, fileId);
 
     const safeLabel = fileName.replace(/"/g, '');
     sheet.getRange(rowNum, 42, 1, 4).setValues([[
@@ -2131,22 +2420,30 @@ function pulihkanRentangWawancara(sheet, startRow, endRow) {
   const numRows = endRow - startRow + 1;
   const maxCol = Math.max(sheet.getLastColumn(), 81);
   const data = sheet.getRange(startRow, 1, numRows, maxCol).getValues();
+  const displayData = sheet.getRange(startRow, 1, numRows, maxCol).getDisplayValues();
   const formulasCB = sheet.getRange(startRow, 80, numRows, 1).getFormulas();
   let dipulihkan = 0;
 
   for (let i = 0; i < data.length; i++) {
     const row = data[i];
+    const disp = displayData[i];
     if (!row[0]) continue; // Lewati baris kosong (Timestamp kolom A kosong)
-    if (row[77] && row[78] && row[80] && formulasCB[i][0]) continue;
 
     const rowNum = startRow + i;
-    const regNoFull = (row[76] || row[1] || "").toString().trim();
+    const regNoFull = (disp[76] || row[76] || disp[1] || row[1] || "").toString().trim();
     const namaSiswa = (row[56] || "").toString().trim().toUpperCase();
+    const expectedLabel = namaSiswa + " - " + regNoFull;
+    const currentLabel = (disp[79] || "").toString().trim();
 
+    if (row[77] && row[78] && row[80] && formulasCB[i][0] && currentLabel === expectedLabel) continue;
+
+    const oldFileId = (row[77] || "").toString().trim();
+    const oldFileUrl = (row[78] || "").toString().trim();
     const existingFile = cariFilePdfDiFolder(FOLDER_BUKTI_WAWANCARA, regNoFull, namaSiswa);
+
     let fileId = "";
     let fileUrl = "";
-    let fileName = namaSiswa + " - " + regNoFull;
+    let fileName = expectedLabel;
     let statusMsg = "";
 
     if (existingFile) {
@@ -2165,6 +2462,8 @@ function pulihkanRentangWawancara(sheet, startRow, endRow) {
       fileName = pdfInfo.fileName;
       statusMsg = "Regenerated PDF at " + new Date().toLocaleString('id-ID');
     }
+
+    trashFileByIdOrUrl_(oldFileId, oldFileUrl, fileId);
 
     const safeLabel = fileName.replace(/"/g, '');
     sheet.getRange(rowNum, 78, 1, 4).setValues([[
@@ -2187,7 +2486,7 @@ function pulihkanPdfPendaftaran() {
   if (lastRow <= 1) return;
 
   const total = pulihkanRentangPendaftaran(sheet, 2, lastRow);
-  SpreadsheetApp.getUi().alert("Selesai! Berhasil memulihkan " + total + " baris pada kolom AP–AS.");
+  SpreadsheetApp.getUi().alert("Selesai! Berhasil menyinkronkan/memulihkan " + total + " baris pada kolom AP–AS.");
 }
 
 function pulihkanPdfWawancara() {
@@ -2197,28 +2496,7 @@ function pulihkanPdfWawancara() {
   if (lastRow <= 1) return;
 
   const total = pulihkanRentangWawancara(sheet, 2, lastRow);
-  SpreadsheetApp.getUi().alert("Selesai! Berhasil memulihkan " + total + " baris pada kolom BZ–CC.");
-}
-
-function autoPulihkanSaatDihapus(e) {
-  if (!e || !e.range) return;
-
-  const sheet = e.range.getSheet();
-  const sheetName = sheet.getName();
-  const startCol = e.range.getColumn();
-  const endCol = startCol + e.range.getNumColumns() - 1;
-  const startRow = Math.max(e.range.getRow(), 2);
-  const endRow = e.range.getLastRow();
-
-  if (endRow < 2) return;
-
-  if (sheetName === SHEET_PENDAFTARAN && endCol >= 42 && startCol <= 45) {
-    pulihkanRentangPendaftaran(sheet, startRow, endRow);
-  }
-
-  if (sheetName === SHEET_WAWANCARA && endCol >= 78 && startCol <= 81) {
-    pulihkanRentangWawancara(sheet, startRow, endRow);
-  }
+  SpreadsheetApp.getUi().alert("Selesai! Berhasil menyinkronkan/memulihkan " + total + " baris pada kolom BZ–CC.");
 }
 
 // ============================================================================
