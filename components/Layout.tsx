@@ -118,12 +118,12 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                     />
                   </svg>
                   <a
-                    href="https://wa.me/6285641333370"
+                    href="https://wa.me/6285642717151"
                     target="_blank"
                     rel="noreferrer"
                     className="hover:text-emerald-400 transition-colors duration-150"
                   >
-                    085641333370 (WhatsApp Panitia)
+                    085642717151 (WhatsApp Panitia)
                   </a>
                 </li>
                 <li className="flex items-center gap-2.5">
