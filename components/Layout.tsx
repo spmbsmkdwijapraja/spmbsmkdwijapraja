@@ -118,12 +118,35 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                     />
                   </svg>
                   <a
-                    href="https://wa.me/6285642717151"
+                    href="https://wa.me/6285786903712"
                     target="_blank"
                     rel="noreferrer"
                     className="hover:text-emerald-400 transition-colors duration-150"
                   >
-                    085642717151 (WhatsApp Panitia)
+                    085786903712 (Bp. Bayu Bimantoro, S.Pd.)
+                  </a>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <svg
+                    className="w-4 h-4 text-emerald-400 shrink-0 pointer-events-none"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                    />
+                  </svg>
+                  <a
+                    href="https://wa.me/6285225620640"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-emerald-400 transition-colors duration-150"
+                  >
+                    085225620640 (Bp. Eko Nugroho R.,S.Kom.)
                   </a>
                 </li>
                 <li className="flex items-center gap-2.5">
