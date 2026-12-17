@@ -112,7 +112,15 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                       d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                     />
                   </svg>
-                  <span>Jl. Sriwijaya No. 9, Kota Pekalongan, Jawa Tengah</span>
+                  <a
+                    href="https://maps.app.goo.gl/95TRjd7Q3iNW3suy7"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Buka lokasi di Google Maps"
+                    className="hover:text-blue-400 transition-colors duration-150"
+                  >
+                    Jl. Sriwijaya No. 9, Kota Pekalongan, Jawa Tengah
+                  </a>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <WhatsAppIcon />
@@ -151,10 +159,10 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                     />
                   </svg>
                   <a
-                    href="mailto:ppdbsmkdwijapraja@gmail.com"
-                    className="hover:text-white transition-colors duration-150"
+                    href="mailto:spmbsmkdwijapraja@gmail.com"
+                    className="hover:text-blue-400 transition-colors duration-150"
                   >
-                    ppdbsmkdwijapraja@gmail.com
+                    spmbsmkdwijapraja@gmail.com
                   </a>
                 </li>
               </ul>
