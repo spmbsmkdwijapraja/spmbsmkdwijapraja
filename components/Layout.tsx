@@ -257,4 +257,30 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         aria-label="Kembali ke atas"
         title="Kembali ke atas"
         aria-hidden={!showScrollTop}
-        tabIndex={showScrollTop ? 
+        tabIndex={showScrollTop ? 0 : -1}
+        className={`fixed bottom-5 right-5 md:bottom-6 md:right-6 z-40 p-3 rounded-full bg-blue-600 hover:bg-blue-500 active:scale-95 text-white shadow-lg border border-blue-400/30 transition-all duration-300 cursor-pointer ${
+          showScrollTop
+            ? 'opacity-100 translate-y-0'
+            : 'opacity-0 translate-y-4 pointer-events-none'
+        }`}
+      >
+        <svg
+          className="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2.5"
+            d="M12 19V5m0 0l-7 7m7-7l7 7"
+          />
+        </svg>
+      </button>
+    </div>
+  );
+};
+
+export default Layout;
