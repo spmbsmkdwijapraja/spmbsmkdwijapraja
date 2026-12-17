@@ -111,22 +111,22 @@ const Home: React.FC = () => {
   return (
     <div className="bg-white">
       {/* Hero Section */}
-      <section className="relative pt-12 pb-24 md:pt-14 md:pb-28 bg-slate-900 overflow-hidden">
+      <section className="relative pt-8 pb-20 md:pt-8 md:pb-24 bg-slate-900 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(37,99,235,0.28),_transparent_60%)]"></div>
         <div className="absolute inset-0 bg-gradient-to-b from-slate-900/60 via-slate-900/90 to-slate-950"></div>
 
         <div className="container mx-auto px-4 relative z-10 text-center">
           <div className="animate-fadeIn">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-bold tracking-wider uppercase mb-6">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-bold tracking-wider uppercase mb-4 md:mb-5">
               SMK Dwija Praja Kota Pekalongan • Sekolah Mitra Jawa Tengah
             </div>
-            <h2 className="text-4xl md:text-7xl font-extrabold text-white mb-6 leading-tight tracking-tight">
+            <h2 className="text-4xl md:text-7xl font-extrabold text-white mb-4 md:mb-5 leading-tight tracking-tight">
               Masa Depan Cerah <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">
                 Dimulai Dari Sini
               </span>
             </h2>
-            <p className="text-lg md:text-xl text-slate-300 max-w-2xl mx-auto mb-10 leading-relaxed font-medium">
+            <p className="text-lg md:text-xl text-slate-300 max-w-2xl mx-auto mb-7 md:mb-8 leading-relaxed font-medium">
               Penerimaan Murid Baru Tahun Ajaran{' '}
               <span className="text-white font-bold">{academicYear}</span> telah
               dibuka. Daftarkan putra-putri Anda melalui sistem online kami yang
@@ -150,7 +150,7 @@ const Home: React.FC = () => {
             </div>
 
             {/* Tautan Sekunder */}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm font-semibold text-slate-300">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm font-semibold text-slate-300">
               <Link
                 to="/wawancara"
                 className="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 underline underline-offset-4 transition"
@@ -169,7 +169,7 @@ const Home: React.FC = () => {
           </div>
         </div>
 
-        <div className="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-white to-transparent"></div>
+        <div className="absolute bottom-0 left-0 w-full h-16 md:h-20 bg-gradient-to-t from-white to-transparent"></div>
       </section>
 
       {/* Stats Section */}
