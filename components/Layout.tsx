@@ -1,5 +1,13 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+
+const SPMB_EMAIL = 'spmbsmkdwijapraja@gmail.com';
+const EMAIL_SUBJECT = 'Informasi SPMB SMK Dwija Praja';
+
+const mailtoUrl = `mailto:${SPMB_EMAIL}?subject=${encodeURIComponent(EMAIL_SUBJECT)}`;
+const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+  SPMB_EMAIL
+)}&su=${encodeURIComponent(EMAIL_SUBJECT)}`;
 
 const getAcademicYear = (): string => {
   const now = new Date();
@@ -25,6 +33,24 @@ const WhatsAppIcon: React.FC = () => (
 
 const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const academicYear = getAcademicYear();
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    setIsMobile(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
+
+    const handleScroll = () => {
+      setShowScrollTop(window.scrollY > 300);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -159,10 +185,13 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                     />
                   </svg>
                   <a
-                    href="mailto:spmbsmkdwijapraja@gmail.com"
+                    href={isMobile ? mailtoUrl : gmailComposeUrl}
+                    target={isMobile ? undefined : '_blank'}
+                    rel={isMobile ? undefined : 'noopener noreferrer'}
+                    title="Kirim email ke panitia SPMB"
                     className="hover:text-blue-400 transition-colors duration-150"
                   >
-                    spmbsmkdwijapraja@gmail.com
+                    {SPMB_EMAIL}
                   </a>
                 </li>
               </ul>
@@ -209,7 +238,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             <p>
               &copy; {new Date().getFullYear()} Panitia SPMB SMK Dwija Praja Kota Pekalongan. Hak Cipta Dilindungi. • Tahun Ajaran {academicYear}
             </p>
-            <div className="group">
+            <div className="group md:mr-14">
               <Link
                 to="/admin/login"
                 className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-blue-400 font-bold px-4 py-2 transition-opacity duration-200 rounded block"
@@ -220,8 +249,12 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           </div>
         </div>
       </footer>
-    </div>
-  );
-};
 
-export default Layout;
+      {/* Tombol Kembali ke Atas */}
+      <button
+        type="button"
+        onClick={scrollToTop}
+        aria-label="Kembali ke atas"
+        title="Kembali ke atas"
+        aria-hidden={!showScrollTop}
+        tabIndex={showScrollTop ? 
